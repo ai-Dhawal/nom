@@ -1,7 +1,5 @@
 //! Parsers recognizing bytes streams, complete input version
-
 use core::marker::PhantomData;
-
 use crate::error::ParseError;
 use crate::internal::{IResult, Parser};
 use crate::traits::{Compare, FindSubstring, FindToken, ToUsize};
@@ -9,7 +7,6 @@ use crate::Complete;
 use crate::Emit;
 use crate::Input;
 use crate::OutputM;
-
 /// Recognizes a pattern
 ///
 /// The input data will be compared to the tag combinator's argument and will return the part of
@@ -31,19 +28,13 @@ use crate::OutputM;
 /// ```
 pub fn tag<T, I, Error: ParseError<I>>(tag: T) -> impl Fn(I) -> IResult<I, I, Error>
 where
-  I: Input + Compare<T>,
-  T: Input + Clone,
+    I: Input + Compare<T>,
+    T: Input + Clone,
 {
-  move |i: I| {
-    let mut parser = super::Tag {
-      tag: tag.clone(),
-      e: PhantomData,
-    };
-
-    parser.process::<OutputM<Emit, Emit, Complete>>(i)
-  }
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)]
+    |_0: I| -> IResult<I, I, Error> { panic!("STUB: not implemented") }
 }
-
 /// Recognizes a case insensitive pattern.
 ///
 /// The input data will be compared to the tag combinator's argument and will return the part of
@@ -65,21 +56,17 @@ where
 /// assert_eq!(parser("Something"), Err(Err::Error(Error::new("Something", ErrorKind::Tag))));
 /// assert_eq!(parser(""), Err(Err::Error(Error::new("", ErrorKind::Tag))));
 /// ```
-pub fn tag_no_case<T, I, Error: ParseError<I>>(tag: T) -> impl Fn(I) -> IResult<I, I, Error>
+pub fn tag_no_case<T, I, Error: ParseError<I>>(
+    tag: T,
+) -> impl Fn(I) -> IResult<I, I, Error>
 where
-  I: Input + Compare<T>,
-  T: Input + Clone,
+    I: Input + Compare<T>,
+    T: Input + Clone,
 {
-  move |i: I| {
-    let mut parser = super::TagNoCase {
-      tag: tag.clone(),
-      e: PhantomData,
-    };
-
-    parser.process::<OutputM<Emit, Emit, Complete>>(i)
-  }
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)]
+    |_0: I| -> IResult<I, I, Error> { panic!("STUB: not implemented") }
 }
-
 /// Parse till certain characters are met.
 ///
 /// The parser will return the longest slice till one of the characters of the combinator's argument are met.
@@ -101,16 +88,17 @@ where
 /// assert_eq!(not_space("Nospace"), Ok(("", "Nospace")));
 /// assert_eq!(not_space(""), Err(Err::Error(Error::new("", ErrorKind::IsNot))));
 /// ```
-pub fn is_not<T, I, Error: ParseError<I>>(arr: T) -> impl FnMut(I) -> IResult<I, I, Error>
+pub fn is_not<T, I, Error: ParseError<I>>(
+    arr: T,
+) -> impl FnMut(I) -> IResult<I, I, Error>
 where
-  I: Input,
-  T: FindToken<<I as Input>::Item>,
+    I: Input,
+    T: FindToken<<I as Input>::Item>,
 {
-  let mut parser = super::is_not(arr);
-
-  move |i: I| parser.process::<OutputM<Emit, Emit, Complete>>(i)
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)]
+    |_0: I| -> IResult<I, I, Error> { panic!("STUB: not implemented") }
 }
-
 /// Returns the longest input slice (at least 1) that matches the pattern.
 ///
 /// The parser will return the longest slice consisting of the characters in provided in the
@@ -134,14 +122,13 @@ where
 /// ```
 pub fn is_a<T, I, Error: ParseError<I>>(arr: T) -> impl FnMut(I) -> IResult<I, I, Error>
 where
-  I: Input,
-  T: FindToken<<I as Input>::Item>,
+    I: Input,
+    T: FindToken<<I as Input>::Item>,
 {
-  let mut parser = super::is_a(arr);
-
-  move |i: I| parser.process::<OutputM<Emit, Emit, Complete>>(i)
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)]
+    |_0: I| -> IResult<I, I, Error> { panic!("STUB: not implemented") }
 }
-
 /// Returns the longest input slice (if any) that matches the predicate.
 ///
 /// The parser will return the longest slice that matches the given predicate *(a function that
@@ -161,16 +148,17 @@ where
 /// assert_eq!(alpha(b"latin"), Ok((&b""[..], &b"latin"[..])));
 /// assert_eq!(alpha(b""), Ok((&b""[..], &b""[..])));
 /// ```
-pub fn take_while<F, I, Error: ParseError<I>>(cond: F) -> impl FnMut(I) -> IResult<I, I, Error>
+pub fn take_while<F, I, Error: ParseError<I>>(
+    cond: F,
+) -> impl FnMut(I) -> IResult<I, I, Error>
 where
-  I: Input,
-  F: Fn(<I as Input>::Item) -> bool,
+    I: Input,
+    F: Fn(<I as Input>::Item) -> bool,
 {
-  let mut parser = super::take_while(cond);
-
-  move |i: I| parser.process::<OutputM<Emit, Emit, Complete>>(i)
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)]
+    |_0: I| -> IResult<I, I, Error> { panic!("STUB: not implemented") }
 }
-
 /// Returns the longest (at least 1) input slice that matches the predicate.
 ///
 /// The parser will return the longest slice that matches the given predicate *(a function that
@@ -191,16 +179,17 @@ where
 /// assert_eq!(alpha(b"latin"), Ok((&b""[..], &b"latin"[..])));
 /// assert_eq!(alpha(b"12345"), Err(Err::Error(Error::new(&b"12345"[..], ErrorKind::TakeWhile1))));
 /// ```
-pub fn take_while1<F, I, Error: ParseError<I>>(cond: F) -> impl FnMut(I) -> IResult<I, I, Error>
+pub fn take_while1<F, I, Error: ParseError<I>>(
+    cond: F,
+) -> impl FnMut(I) -> IResult<I, I, Error>
 where
-  I: Input,
-  F: Fn(<I as Input>::Item) -> bool,
+    I: Input,
+    F: Fn(<I as Input>::Item) -> bool,
 {
-  let mut parser = super::take_while1(cond);
-
-  move |i: I| parser.process::<OutputM<Emit, Emit, Complete>>(i)
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)]
+    |_0: I| -> IResult<I, I, Error> { panic!("STUB: not implemented") }
 }
-
 /// Returns the longest (m <= len <= n) input slice that matches the predicate.
 ///
 /// The parser will return the longest slice that matches the given predicate *(a function that
@@ -225,19 +214,18 @@ where
 /// assert_eq!(short_alpha(b"12345"), Err(Err::Error(Error::new(&b"12345"[..], ErrorKind::TakeWhileMN))));
 /// ```
 pub fn take_while_m_n<F, I, Error: ParseError<I>>(
-  m: usize,
-  n: usize,
-  cond: F,
+    m: usize,
+    n: usize,
+    cond: F,
 ) -> impl FnMut(I) -> IResult<I, I, Error>
 where
-  I: Input,
-  F: Fn(<I as Input>::Item) -> bool,
+    I: Input,
+    F: Fn(<I as Input>::Item) -> bool,
 {
-  let mut parser = super::take_while_m_n(m, n, cond);
-
-  move |i: I| parser.process::<OutputM<Emit, Emit, Complete>>(i)
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)]
+    |_0: I| -> IResult<I, I, Error> { panic!("STUB: not implemented") }
 }
-
 /// Returns the longest input slice (if any) till a predicate is met.
 ///
 /// The parser will return the longest slice till the given predicate *(a function that
@@ -257,16 +245,17 @@ where
 /// assert_eq!(till_colon(""), Ok(("", "")));
 /// ```
 #[allow(clippy::redundant_closure)]
-pub fn take_till<F, I, Error: ParseError<I>>(cond: F) -> impl FnMut(I) -> IResult<I, I, Error>
+pub fn take_till<F, I, Error: ParseError<I>>(
+    cond: F,
+) -> impl FnMut(I) -> IResult<I, I, Error>
 where
-  I: Input,
-  F: Fn(<I as Input>::Item) -> bool,
+    I: Input,
+    F: Fn(<I as Input>::Item) -> bool,
 {
-  let mut parser = super::take_till(cond);
-
-  move |i: I| parser.process::<OutputM<Emit, Emit, Complete>>(i)
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)]
+    |_0: I| -> IResult<I, I, Error> { panic!("STUB: not implemented") }
 }
-
 /// Returns the longest (at least 1) input slice till a predicate is met.
 ///
 /// The parser will return the longest slice till the given predicate *(a function that
@@ -289,16 +278,17 @@ where
 /// assert_eq!(till_colon(""), Err(Err::Error(Error::new("", ErrorKind::TakeTill1))));
 /// ```
 #[allow(clippy::redundant_closure)]
-pub fn take_till1<F, I, Error: ParseError<I>>(cond: F) -> impl FnMut(I) -> IResult<I, I, Error>
+pub fn take_till1<F, I, Error: ParseError<I>>(
+    cond: F,
+) -> impl FnMut(I) -> IResult<I, I, Error>
 where
-  I: Input,
-  F: Fn(<I as Input>::Item) -> bool,
+    I: Input,
+    F: Fn(<I as Input>::Item) -> bool,
 {
-  let mut parser = super::take_till1(cond);
-
-  move |i: I| parser.process::<OutputM<Emit, Emit, Complete>>(i)
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)]
+    |_0: I| -> IResult<I, I, Error> { panic!("STUB: not implemented") }
 }
-
 /// Returns an input slice containing the first N input elements (Input[..N]).
 ///
 /// It will return `Err(Err::Error((_, ErrorKind::Eof)))` if the input is shorter than the argument.
@@ -328,16 +318,17 @@ where
 /// assert_eq!(take::<_, _, Error<_>>(1usize)("💙"), Ok(("", "💙")));
 /// assert_eq!(take::<_, _, Error<_>>(1usize)("💙".as_bytes()), Ok((b"\x9F\x92\x99".as_ref(), b"\xF0".as_ref())));
 /// ```
-pub fn take<C, I, Error: ParseError<I>>(count: C) -> impl FnMut(I) -> IResult<I, I, Error>
+pub fn take<C, I, Error: ParseError<I>>(
+    count: C,
+) -> impl FnMut(I) -> IResult<I, I, Error>
 where
-  I: Input,
-  C: ToUsize,
+    I: Input,
+    C: ToUsize,
 {
-  let mut parser = super::take(count);
-
-  move |i: I| parser.process::<OutputM<Emit, Emit, Complete>>(i)
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)]
+    |_0: I| -> IResult<I, I, Error> { panic!("STUB: not implemented") }
 }
-
 /// Returns the input slice up to the first occurrence of the pattern.
 ///
 /// It doesn't consume the pattern. It will return `Err(Err::Error((_, ErrorKind::TakeUntil)))`
@@ -356,16 +347,17 @@ where
 /// assert_eq!(until_eof(""), Err(Err::Error(Error::new("", ErrorKind::TakeUntil))));
 /// assert_eq!(until_eof("1eof2eof"), Ok(("eof2eof", "1")));
 /// ```
-pub fn take_until<T, I, Error: ParseError<I>>(tag: T) -> impl FnMut(I) -> IResult<I, I, Error>
+pub fn take_until<T, I, Error: ParseError<I>>(
+    tag: T,
+) -> impl FnMut(I) -> IResult<I, I, Error>
 where
-  I: Input + FindSubstring<T>,
-  T: Input + Clone,
+    I: Input + FindSubstring<T>,
+    T: Input + Clone,
 {
-  let mut parser = super::take_until(tag);
-
-  move |i: I| parser.process::<OutputM<Emit, Emit, Complete>>(i)
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)]
+    |_0: I| -> IResult<I, I, Error> { panic!("STUB: not implemented") }
 }
-
 /// Returns the non empty input slice up to the first occurrence of the pattern.
 ///
 /// It doesn't consume the pattern. It will return `Err(Err::Error((_, ErrorKind::TakeUntil)))`
@@ -385,16 +377,17 @@ where
 /// assert_eq!(until_eof("1eof2eof"), Ok(("eof2eof", "1")));
 /// assert_eq!(until_eof("eof"), Err(Err::Error(Error::new("eof", ErrorKind::TakeUntil))));
 /// ```
-pub fn take_until1<T, I, Error: ParseError<I>>(tag: T) -> impl FnMut(I) -> IResult<I, I, Error>
+pub fn take_until1<T, I, Error: ParseError<I>>(
+    tag: T,
+) -> impl FnMut(I) -> IResult<I, I, Error>
 where
-  I: Input + FindSubstring<T>,
-  T: Input + Clone,
+    I: Input + FindSubstring<T>,
+    T: Input + Clone,
 {
-  let mut parser = super::take_until1(tag);
-
-  move |i: I| parser.process::<OutputM<Emit, Emit, Complete>>(i)
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)]
+    |_0: I| -> IResult<I, I, Error> { panic!("STUB: not implemented") }
 }
-
 /// Matches a byte string with escaped characters.
 ///
 /// * The first argument matches the normal characters (it must not accept the control character)
@@ -416,22 +409,21 @@ where
 /// ```
 ///
 pub fn escaped<'a, I, Error, F, G>(
-  normal: F,
-  control_char: char,
-  escapable: G,
+    normal: F,
+    control_char: char,
+    escapable: G,
 ) -> impl FnMut(I) -> IResult<I, I, Error>
 where
-  I: Clone + crate::traits::Offset + Input + 'a,
-  <I as Input>::Item: crate::traits::AsChar,
-  F: Parser<I, Error = Error>,
-  G: Parser<I, Error = Error>,
-  Error: ParseError<I>,
+    I: Clone + crate::traits::Offset + Input + 'a,
+    <I as Input>::Item: crate::traits::AsChar,
+    F: Parser<I, Error = Error>,
+    G: Parser<I, Error = Error>,
+    Error: ParseError<I>,
 {
-  let mut parser = super::escaped(normal, control_char, escapable);
-
-  move |i: I| parser.process::<OutputM<Emit, Emit, Complete>>(i)
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)]
+    |_0: I| -> IResult<I, I, Error> { panic!("STUB: not implemented") }
 }
-
 /// Matches a byte string with escaped characters.
 ///
 /// * The first argument matches the normal characters (it must not match the control character)
@@ -466,101 +458,91 @@ where
 #[cfg(feature = "alloc")]
 #[cfg_attr(feature = "docsrs", doc(cfg(feature = "alloc")))]
 pub fn escaped_transform<I, Error, F, G, O1, O2, ExtendItem, Output>(
-  normal: F,
-  control_char: char,
-  transform: G,
+    normal: F,
+    control_char: char,
+    transform: G,
 ) -> impl FnMut(I) -> IResult<I, Output, Error>
 where
-  I: Clone + crate::traits::Offset + Input,
-  I: crate::traits::ExtendInto<Item = ExtendItem, Extender = Output>,
-  O1: crate::traits::ExtendInto<Item = ExtendItem, Extender = Output>,
-  O2: crate::traits::ExtendInto<Item = ExtendItem, Extender = Output>,
-  <I as Input>::Item: crate::traits::AsChar,
-  F: Parser<I, Output = O1, Error = Error>,
-  G: Parser<I, Output = O2, Error = Error>,
-  Error: ParseError<I>,
+    I: Clone + crate::traits::Offset + Input,
+    I: crate::traits::ExtendInto<Item = ExtendItem, Extender = Output>,
+    O1: crate::traits::ExtendInto<Item = ExtendItem, Extender = Output>,
+    O2: crate::traits::ExtendInto<Item = ExtendItem, Extender = Output>,
+    <I as Input>::Item: crate::traits::AsChar,
+    F: Parser<I, Output = O1, Error = Error>,
+    G: Parser<I, Output = O2, Error = Error>,
+    Error: ParseError<I>,
 {
-  let mut parser = super::escaped_transform(normal, control_char, transform);
-
-  move |i: I| parser.process::<OutputM<Emit, Emit, Complete>>(i)
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)]
+    |_0: I| -> IResult<I, Output, Error> { panic!("STUB: not implemented") }
 }
-
 #[cfg(test)]
 mod tests {
-  use super::*;
-  use crate::error::ErrorKind;
-  use crate::AsChar;
-  use crate::Err;
-
-  #[test]
-  fn complete_take_while_m_n_utf8_all_matching() {
-    let result: IResult<&str, &str> =
-      super::take_while_m_n(1, 4, |c: char| c.is_alphabetic())("øn");
-    assert_eq!(result, Ok(("", "øn")));
-  }
-
-  #[test]
-  fn complete_take_while_m_n_utf8_all_matching_substring() {
-    let result: IResult<&str, &str> =
-      super::take_while_m_n(1, 1, |c: char| c.is_alphabetic())("øn");
-    assert_eq!(result, Ok(("n", "ø")));
-  }
-
-  // issue #1336 "escaped hangs if normal parser accepts empty"
-  fn escaped_string(input: &str) -> IResult<&str, &str> {
-    use crate::character::complete::{alpha0, one_of};
-    escaped(alpha0, '\\', one_of("n"))(input)
-  }
-
-  // issue #1336 "escaped hangs if normal parser accepts empty"
-  #[test]
-  fn escaped_hang() {
-    escaped_string("7").unwrap();
-    escaped_string("a7").unwrap();
-  }
-
-  // issue ##1118 escaped does not work with empty string
-  fn unquote(input: &str) -> IResult<&str, &str> {
-    use crate::bytes::complete::*;
-    use crate::character::complete::*;
-    use crate::combinator::opt;
-    use crate::sequence::delimited;
-
-    delimited(
-      char('"'),
-      escaped(opt(none_of(r#"\""#)), '\\', one_of(r#"\"rnt"#)),
-      char('"'),
-    )
-    .parse(input)
-  }
-
-  #[test]
-  fn escaped_hang_1118() {
-    assert_eq!(unquote(r#""""#), Ok(("", "")));
-  }
-
-  // issue #1630 take_while_m_n is invalid for multi-byte UTF-8 characters
-  #[test]
-  fn complete_take_while_m_n_multibyte() {
-    use crate::error::Error;
-
-    fn multi_byte_chars(s: &str, m: usize, n: usize) -> IResult<&str, &str> {
-      take_while_m_n(m, n, |c: char| c.len() > 1)(s)
+    use super::*;
+    use crate::error::ErrorKind;
+    use crate::AsChar;
+    use crate::Err;
+    #[test]
+    fn complete_take_while_m_n_utf8_all_matching() {
+        let result: IResult<&str, &str> = super::take_while_m_n(
+            1,
+            4,
+            |c: char| c.is_alphabetic(),
+        )("øn");
+        assert_eq!(result, Ok(("", "øn")));
     }
-
-    assert_eq!(multi_byte_chars("€ latin", 0, 64), Ok((" latin", "€")));
-    assert_eq!(multi_byte_chars("𝄠 latin", 0, 1), Ok((" latin", "𝄠")));
-    assert_eq!(multi_byte_chars("باب latin", 0, 64), Ok((" latin", "باب")));
-    assert_eq!(
-      multi_byte_chars("💣💢ᾠ latin", 3, 3),
-      Ok((" latin", "💣💢ᾠ"))
-    );
-    assert_eq!(multi_byte_chars("latin", 0, 64), Ok(("latin", "")));
-    assert_eq!(multi_byte_chars("باب", 1, 3), Ok(("", "باب")));
-    assert_eq!(multi_byte_chars("باب", 1, 2), Ok(("ب", "با")));
-    assert_eq!(
-      multi_byte_chars("latin", 1, 64),
-      Err(Err::Error(Error::new("latin", ErrorKind::TakeWhileMN)))
-    );
-  }
+    #[test]
+    fn complete_take_while_m_n_utf8_all_matching_substring() {
+        let result: IResult<&str, &str> = super::take_while_m_n(
+            1,
+            1,
+            |c: char| c.is_alphabetic(),
+        )("øn");
+        assert_eq!(result, Ok(("n", "ø")));
+    }
+    fn escaped_string(input: &str) -> IResult<&str, &str> {
+        use crate::character::complete::{alpha0, one_of};
+        escaped(alpha0, '\\', one_of("n"))(input)
+    }
+    #[test]
+    fn escaped_hang() {
+        escaped_string("7").unwrap();
+        escaped_string("a7").unwrap();
+    }
+    fn unquote(input: &str) -> IResult<&str, &str> {
+        use crate::bytes::complete::*;
+        use crate::character::complete::*;
+        use crate::combinator::opt;
+        use crate::sequence::delimited;
+        delimited(
+                char('"'),
+                escaped(opt(none_of(r#"\""#)), '\\', one_of(r#"\"rnt"#)),
+                char('"'),
+            )
+            .parse(input)
+    }
+    #[test]
+    fn escaped_hang_1118() {
+        assert_eq!(unquote(r#""""#), Ok(("", "")));
+    }
+    #[test]
+    fn complete_take_while_m_n_multibyte() {
+        use crate::error::Error;
+        fn multi_byte_chars(s: &str, m: usize, n: usize) -> IResult<&str, &str> {
+            take_while_m_n(m, n, |c: char| c.len() > 1)(s)
+        }
+        assert_eq!(multi_byte_chars("€ latin", 0, 64), Ok((" latin", "€")));
+        assert_eq!(multi_byte_chars("𝄠 latin", 0, 1), Ok((" latin", "𝄠")));
+        assert_eq!(multi_byte_chars("باب latin", 0, 64), Ok((" latin", "باب")));
+        assert_eq!(
+            multi_byte_chars("💣💢ᾠ latin", 3, 3), Ok((" latin", "💣💢ᾠ"))
+        );
+        assert_eq!(multi_byte_chars("latin", 0, 64), Ok(("latin", "")));
+        assert_eq!(multi_byte_chars("باب", 1, 3), Ok(("", "باب")));
+        assert_eq!(multi_byte_chars("باب", 1, 2), Ok(("ب", "با")));
+        assert_eq!(
+            multi_byte_chars("latin", 1, 64), Err(Err::Error(Error::new("latin",
+            ErrorKind::TakeWhileMN)))
+        );
+    }
 }

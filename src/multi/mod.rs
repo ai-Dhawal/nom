@@ -1,10 +1,7 @@
 //! Combinators applying their child parser multiple times
-
 #[cfg(test)]
 mod tests;
-
 use core::marker::PhantomData;
-
 use crate::bytes::take;
 use crate::error::ErrorKind;
 use crate::error::ParseError;
@@ -20,7 +17,6 @@ use crate::Mode;
 use crate::NomRange;
 use crate::OutputM;
 use crate::OutputMode;
-
 /// Don't pre-allocate more than 64KiB when calling `Vec::with_capacity`.
 ///
 /// Pre-allocating memory is a nice optimization but count fields can't
@@ -32,7 +28,6 @@ use crate::OutputMode;
 /// of elements regardless of the capacity cap.
 #[cfg(feature = "alloc")]
 const MAX_INITIAL_CAPACITY_BYTES: usize = 65536;
-
 /// Repeats the embedded parser, gathering the results in a `Vec`.
 ///
 /// This stops on [`Err::Error`] and returns the results that were accumulated. To instead chain an error up, see
@@ -61,64 +56,39 @@ const MAX_INITIAL_CAPACITY_BYTES: usize = 65536;
 #[cfg(feature = "alloc")]
 #[cfg_attr(feature = "docsrs", doc(cfg(feature = "alloc")))]
 pub fn many0<I, F>(
-  f: F,
-) -> impl Parser<I, Output = Vec<<F as Parser<I>>::Output>, Error = <F as Parser<I>>::Error>
+    f: F,
+) -> impl Parser<
+    I,
+    Output = Vec<<F as Parser<I>>::Output>,
+    Error = <F as Parser<I>>::Error,
+>
 where
-  I: Clone + Input,
-  F: Parser<I>,
+    I: Clone + Input,
+    F: Parser<I>,
 {
-  Many0 { parser: f }
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 #[cfg(feature = "alloc")]
 /// Parser implementation for the [many0] combinator
 pub struct Many0<F> {
-  parser: F,
+    parser: F,
 }
-
 #[cfg(feature = "alloc")]
 impl<I, F> Parser<I> for Many0<F>
 where
-  I: Clone + Input,
-  F: Parser<I>,
+    I: Clone + Input,
+    F: Parser<I>,
 {
-  type Output = crate::lib::std::vec::Vec<<F as Parser<I>>::Output>;
-  type Error = <F as Parser<I>>::Error;
-
-  fn process<OM: OutputMode>(
-    &mut self,
-    mut i: I,
-  ) -> crate::PResult<OM, I, Self::Output, Self::Error> {
-    let mut acc = OM::Output::bind(|| crate::lib::std::vec::Vec::with_capacity(4));
-    loop {
-      let len = i.input_len();
-      match self
-        .parser
-        .process::<OutputM<OM::Output, Check, OM::Incomplete>>(i.clone())
-      {
-        Err(Err::Error(_)) => return Ok((i, acc)),
-        Err(Err::Failure(e)) => return Err(Err::Failure(e)),
-        Err(Err::Incomplete(e)) => return Err(Err::Incomplete(e)),
-        Ok((i1, o)) => {
-          // infinite loop check: the parser must always consume
-          if i1.input_len() == len {
-            return Err(Err::Error(OM::Error::bind(|| {
-              <F as Parser<I>>::Error::from_error_kind(i, ErrorKind::Many0)
-            })));
-          }
-
-          i = i1;
-
-          acc = OM::Output::combine(acc, o, |mut acc, o| {
-            acc.push(o);
-            acc
-          })
-        }
-      }
+    type Output = crate::lib::std::vec::Vec<<F as Parser<I>>::Output>;
+    type Error = <F as Parser<I>>::Error;
+    fn process<OM: OutputMode>(
+        &mut self,
+        mut i: I,
+    ) -> crate::PResult<OM, I, Self::Output, Self::Error> {
+        panic!("STUB: not implemented");
     }
-  }
 }
-
 /// Runs the embedded parser, gathering the results in a `Vec`.
 ///
 /// This stops on [`Err::Error`] if there is at least one result,  and returns the results that were accumulated. To instead chain an error up,
@@ -148,83 +118,39 @@ where
 #[cfg(feature = "alloc")]
 #[cfg_attr(feature = "docsrs", doc(cfg(feature = "alloc")))]
 pub fn many1<I, F>(
-  parser: F,
-) -> impl Parser<I, Output = Vec<<F as Parser<I>>::Output>, Error = <F as Parser<I>>::Error>
+    parser: F,
+) -> impl Parser<
+    I,
+    Output = Vec<<F as Parser<I>>::Output>,
+    Error = <F as Parser<I>>::Error,
+>
 where
-  I: Clone + Input,
-  F: Parser<I>,
+    I: Clone + Input,
+    F: Parser<I>,
 {
-  Many1 { parser }
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 #[cfg(feature = "alloc")]
 /// Parser implementation for the [many1] combinator
 pub struct Many1<F> {
-  parser: F,
+    parser: F,
 }
-
 #[cfg(feature = "alloc")]
 impl<I, F> Parser<I> for Many1<F>
 where
-  I: Clone + Input,
-  F: Parser<I>,
+    I: Clone + Input,
+    F: Parser<I>,
 {
-  type Output = Vec<<F as Parser<I>>::Output>;
-  type Error = <F as Parser<I>>::Error;
-
-  fn process<OM: OutputMode>(
-    &mut self,
-    mut i: I,
-  ) -> crate::PResult<OM, I, Self::Output, Self::Error> {
-    match self
-      .parser
-      .process::<OutputM<OM::Output, Emit, OM::Incomplete>>(i.clone())
-    {
-      Err(Err::Error(err)) => Err(Err::Error(OM::Error::bind(|| {
-        <F as Parser<I>>::Error::append(i, ErrorKind::Many1, err)
-      }))),
-      Err(Err::Failure(e)) => Err(Err::Failure(e)),
-      Err(Err::Incomplete(i)) => Err(Err::Incomplete(i)),
-      Ok((i1, o)) => {
-        let mut acc = OM::Output::map(o, |o| {
-          let mut acc = crate::lib::std::vec::Vec::with_capacity(4);
-          acc.push(o);
-          acc
-        });
-
-        i = i1;
-
-        loop {
-          let len = i.input_len();
-          match self
-            .parser
-            .process::<OutputM<OM::Output, Check, OM::Incomplete>>(i.clone())
-          {
-            Err(Err::Error(_)) => return Ok((i, acc)),
-            Err(Err::Failure(e)) => return Err(Err::Failure(e)),
-            Err(Err::Incomplete(e)) => return Err(Err::Incomplete(e)),
-            Ok((i1, o)) => {
-              // infinite loop check: the parser must always consume
-              if i1.input_len() == len {
-                return Err(Err::Error(OM::Error::bind(|| {
-                  <F as Parser<I>>::Error::from_error_kind(i, ErrorKind::Many0)
-                })));
-              }
-
-              i = i1;
-
-              acc = OM::Output::combine(acc, o, |mut acc, o| {
-                acc.push(o);
-                acc
-              })
-            }
-          }
-        }
-      }
+    type Output = Vec<<F as Parser<I>>::Output>;
+    type Error = <F as Parser<I>>::Error;
+    fn process<OM: OutputMode>(
+        &mut self,
+        mut i: I,
+    ) -> crate::PResult<OM, I, Self::Output, Self::Error> {
+        panic!("STUB: not implemented");
     }
-  }
 }
-
 /// Applies the parser `f` until the parser `g` produces a result.
 ///
 /// Returns a tuple of the results of `f` in a `Vec` and the result of `g`.
@@ -249,86 +175,46 @@ where
 #[cfg(feature = "alloc")]
 #[cfg_attr(feature = "docsrs", doc(cfg(feature = "alloc")))]
 pub fn many_till<I, E, F, G>(
-  f: F,
-  g: G,
-) -> impl Parser<I, Output = (Vec<<F as Parser<I>>::Output>, <G as Parser<I>>::Output), Error = E>
+    f: F,
+    g: G,
+) -> impl Parser<
+    I,
+    Output = (Vec<<F as Parser<I>>::Output>, <G as Parser<I>>::Output),
+    Error = E,
+>
 where
-  I: Clone + Input,
-  F: Parser<I, Error = E>,
-  G: Parser<I, Error = E>,
-  E: ParseError<I>,
+    I: Clone + Input,
+    F: Parser<I, Error = E>,
+    G: Parser<I, Error = E>,
+    E: ParseError<I>,
 {
-  ManyTill {
-    f,
-    g,
-    e: PhantomData,
-  }
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 #[cfg(feature = "alloc")]
 /// Parser implementation for the [many_till] combinator
 pub struct ManyTill<F, G, E> {
-  f: F,
-  g: G,
-  e: PhantomData<E>,
+    f: F,
+    g: G,
+    e: PhantomData<E>,
 }
-
 #[cfg(feature = "alloc")]
 impl<I, F, G, E> Parser<I> for ManyTill<F, G, E>
 where
-  I: Clone + Input,
-  F: Parser<I, Error = E>,
-  G: Parser<I, Error = E>,
-  E: ParseError<I>,
+    I: Clone + Input,
+    F: Parser<I, Error = E>,
+    G: Parser<I, Error = E>,
+    E: ParseError<I>,
 {
-  type Output = (Vec<<F as Parser<I>>::Output>, <G as Parser<I>>::Output);
-  type Error = E;
-
-  fn process<OM: OutputMode>(
-    &mut self,
-    mut i: I,
-  ) -> crate::PResult<OM, I, Self::Output, Self::Error> {
-    let mut res = OM::Output::bind(crate::lib::std::vec::Vec::new);
-    loop {
-      let len = i.input_len();
-      match self
-        .g
-        .process::<OutputM<OM::Output, Check, OM::Incomplete>>(i.clone())
-      {
-        Ok((i1, o)) => return Ok((i1, OM::Output::combine(res, o, |res, o| (res, o)))),
-        Err(Err::Failure(e)) => return Err(Err::Failure(e)),
-        Err(Err::Incomplete(i)) => return Err(Err::Incomplete(i)),
-        Err(Err::Error(_)) => {
-          match self.f.process::<OM>(i.clone()) {
-            Err(Err::Error(err)) => {
-              return Err(Err::Error(OM::Error::map(err, |err| {
-                E::append(i, ErrorKind::ManyTill, err)
-              })))
-            }
-            Err(Err::Failure(e)) => return Err(Err::Failure(e)),
-            Err(Err::Incomplete(e)) => return Err(Err::Incomplete(e)),
-            Ok((i1, o)) => {
-              // infinite loop check: the parser must always consume
-              if i1.input_len() == len {
-                return Err(Err::Error(OM::Error::bind(|| {
-                  E::from_error_kind(i, ErrorKind::Many0)
-                })));
-              }
-
-              i = i1;
-
-              res = OM::Output::combine(res, o, |mut acc, o| {
-                acc.push(o);
-                acc
-              })
-            }
-          }
-        }
-      }
+    type Output = (Vec<<F as Parser<I>>::Output>, <G as Parser<I>>::Output);
+    type Error = E;
+    fn process<OM: OutputMode>(
+        &mut self,
+        mut i: I,
+    ) -> crate::PResult<OM, I, Self::Output, Self::Error> {
+        panic!("STUB: not implemented");
     }
-  }
 }
-
 /// Alternates between two parsers to produce a list of elements.
 ///
 /// This stops when either parser returns [`Err::Error`]  and returns the results that were accumulated. To instead chain an error up, see
@@ -356,99 +242,40 @@ where
 #[cfg(feature = "alloc")]
 #[cfg_attr(feature = "docsrs", doc(cfg(feature = "alloc")))]
 pub fn separated_list0<I, E, F, G>(
-  sep: G,
-  f: F,
+    sep: G,
+    f: F,
 ) -> impl Parser<I, Output = Vec<<F as Parser<I>>::Output>, Error = E>
 where
-  I: Clone + Input,
-  F: Parser<I, Error = E>,
-  G: Parser<I, Error = E>,
-  E: ParseError<I>,
+    I: Clone + Input,
+    F: Parser<I, Error = E>,
+    G: Parser<I, Error = E>,
+    E: ParseError<I>,
 {
-  SeparatedList0 {
-    parser: f,
-    separator: sep,
-  }
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 #[cfg(feature = "alloc")]
 /// Parser implementation for the [separated_list0] combinator
 pub struct SeparatedList0<F, G> {
-  parser: F,
-  separator: G,
+    parser: F,
+    separator: G,
 }
-
 #[cfg(feature = "alloc")]
 impl<I, E: ParseError<I>, F, G> Parser<I> for SeparatedList0<F, G>
 where
-  I: Clone + Input,
-  F: Parser<I, Error = E>,
-  G: Parser<I, Error = E>,
+    I: Clone + Input,
+    F: Parser<I, Error = E>,
+    G: Parser<I, Error = E>,
 {
-  type Output = Vec<<F as Parser<I>>::Output>;
-  type Error = <F as Parser<I>>::Error;
-
-  fn process<OM: OutputMode>(
-    &mut self,
-    mut i: I,
-  ) -> crate::PResult<OM, I, Self::Output, Self::Error> {
-    let mut res = OM::Output::bind(crate::lib::std::vec::Vec::new);
-
-    match self
-      .parser
-      .process::<OutputM<OM::Output, Check, OM::Incomplete>>(i.clone())
-    {
-      Err(Err::Error(_)) => return Ok((i, res)),
-      Err(Err::Failure(e)) => return Err(Err::Failure(e)),
-      Err(Err::Incomplete(e)) => return Err(Err::Incomplete(e)),
-      Ok((i1, o)) => {
-        res = OM::Output::combine(res, o, |mut res, o| {
-          res.push(o);
-          res
-        });
-        i = i1;
-      }
+    type Output = Vec<<F as Parser<I>>::Output>;
+    type Error = <F as Parser<I>>::Error;
+    fn process<OM: OutputMode>(
+        &mut self,
+        mut i: I,
+    ) -> crate::PResult<OM, I, Self::Output, Self::Error> {
+        panic!("STUB: not implemented");
     }
-
-    loop {
-      let len = i.input_len();
-      match self
-        .separator
-        .process::<OutputM<Check, Check, OM::Incomplete>>(i.clone())
-      {
-        Err(Err::Error(_)) => return Ok((i, res)),
-        Err(Err::Failure(e)) => return Err(Err::Failure(e)),
-        Err(Err::Incomplete(e)) => return Err(Err::Incomplete(e)),
-        Ok((i1, _)) => {
-          match self
-            .parser
-            .process::<OutputM<OM::Output, Check, OM::Incomplete>>(i1.clone())
-          {
-            Err(Err::Error(_)) => return Ok((i, res)),
-            Err(Err::Failure(e)) => return Err(Err::Failure(e)),
-            Err(Err::Incomplete(e)) => return Err(Err::Incomplete(e)),
-            Ok((i2, o)) => {
-              // infinite loop check: the parser must always consume
-              if i2.input_len() == len {
-                return Err(Err::Error(OM::Error::bind(|| {
-                  <F as Parser<I>>::Error::from_error_kind(i, ErrorKind::SeparatedList)
-                })));
-              }
-
-              res = OM::Output::combine(res, o, |mut res, o| {
-                res.push(o);
-                res
-              });
-
-              i = i2;
-            }
-          }
-        }
-      }
-    }
-  }
 }
-
 /// Alternates between two parsers to produce a list of elements until [`Err::Error`].
 ///
 /// Fails if the element parser does not produce at least one element.
@@ -477,90 +304,40 @@ where
 #[cfg(feature = "alloc")]
 #[cfg_attr(feature = "docsrs", doc(cfg(feature = "alloc")))]
 pub fn separated_list1<I, E, F, G>(
-  separator: G,
-  parser: F,
+    separator: G,
+    parser: F,
 ) -> impl Parser<I, Output = Vec<<F as Parser<I>>::Output>, Error = E>
 where
-  I: Clone + Input,
-  F: Parser<I, Error = E>,
-  G: Parser<I, Error = E>,
-  E: ParseError<I>,
+    I: Clone + Input,
+    F: Parser<I, Error = E>,
+    G: Parser<I, Error = E>,
+    E: ParseError<I>,
 {
-  SeparatedList1 { parser, separator }
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 #[cfg(feature = "alloc")]
 /// Parser implementation for the [separated_list1] combinator
 pub struct SeparatedList1<F, G> {
-  parser: F,
-  separator: G,
+    parser: F,
+    separator: G,
 }
-
 #[cfg(feature = "alloc")]
 impl<I, E: ParseError<I>, F, G> Parser<I> for SeparatedList1<F, G>
 where
-  I: Clone + Input,
-  F: Parser<I, Error = E>,
-  G: Parser<I, Error = E>,
+    I: Clone + Input,
+    F: Parser<I, Error = E>,
+    G: Parser<I, Error = E>,
 {
-  type Output = Vec<<F as Parser<I>>::Output>;
-  type Error = <F as Parser<I>>::Error;
-
-  fn process<OM: OutputMode>(
-    &mut self,
-    mut i: I,
-  ) -> crate::PResult<OM, I, Self::Output, Self::Error> {
-    let mut res = OM::Output::bind(crate::lib::std::vec::Vec::new);
-
-    match self.parser.process::<OM>(i.clone()) {
-      Err(e) => return Err(e),
-      Ok((i1, o)) => {
-        res = OM::Output::combine(res, o, |mut res, o| {
-          res.push(o);
-          res
-        });
-        i = i1;
-      }
+    type Output = Vec<<F as Parser<I>>::Output>;
+    type Error = <F as Parser<I>>::Error;
+    fn process<OM: OutputMode>(
+        &mut self,
+        mut i: I,
+    ) -> crate::PResult<OM, I, Self::Output, Self::Error> {
+        panic!("STUB: not implemented");
     }
-
-    loop {
-      let len = i.input_len();
-      match self
-        .separator
-        .process::<OutputM<Check, Check, OM::Incomplete>>(i.clone())
-      {
-        Err(Err::Error(_)) => return Ok((i, res)),
-        Err(Err::Failure(e)) => return Err(Err::Failure(e)),
-        Err(Err::Incomplete(e)) => return Err(Err::Incomplete(e)),
-        Ok((i1, _)) => {
-          match self
-            .parser
-            .process::<OutputM<OM::Output, Check, OM::Incomplete>>(i1.clone())
-          {
-            Err(Err::Error(_)) => return Ok((i, res)),
-            Err(Err::Failure(e)) => return Err(Err::Failure(e)),
-            Err(Err::Incomplete(e)) => return Err(Err::Incomplete(e)),
-            Ok((i2, o)) => {
-              // infinite loop check: the parser must always consume
-              if i2.input_len() == len {
-                return Err(Err::Error(OM::Error::bind(|| {
-                  <F as Parser<I>>::Error::from_error_kind(i, ErrorKind::SeparatedList)
-                })));
-              }
-
-              res = OM::Output::combine(res, o, |mut res, o| {
-                res.push(o);
-                res
-              });
-              i = i2;
-            }
-          }
-        }
-      }
-    }
-  }
 }
-
 /// Repeats the embedded parser `m..=n` times
 ///
 /// This stops before `n` when the parser returns [`Err::Error`]  and returns the results that were accumulated. To instead chain an error up, see
@@ -593,87 +370,40 @@ where
 #[cfg(feature = "alloc")]
 #[cfg_attr(feature = "docsrs", doc(cfg(feature = "alloc")))]
 pub fn many_m_n<I, E, F>(
-  min: usize,
-  max: usize,
-  parser: F,
+    min: usize,
+    max: usize,
+    parser: F,
 ) -> impl Parser<I, Output = Vec<<F as Parser<I>>::Output>, Error = E>
 where
-  I: Clone + Input,
-  F: Parser<I, Error = E>,
-  E: ParseError<I>,
+    I: Clone + Input,
+    F: Parser<I, Error = E>,
+    E: ParseError<I>,
 {
-  ManyMN { parser, min, max }
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 #[cfg(feature = "alloc")]
 /// Parser implementation for the [many_m_n] combinator
 pub struct ManyMN<F> {
-  parser: F,
-  min: usize,
-  max: usize,
+    parser: F,
+    min: usize,
+    max: usize,
 }
-
 #[cfg(feature = "alloc")]
 impl<I, F> Parser<I> for ManyMN<F>
 where
-  I: Clone + Input,
-  F: Parser<I>,
+    I: Clone + Input,
+    F: Parser<I>,
 {
-  type Output = Vec<<F as Parser<I>>::Output>;
-  type Error = <F as Parser<I>>::Error;
-
-  fn process<OM: OutputMode>(
-    &mut self,
-    mut input: I,
-  ) -> crate::PResult<OM, I, Self::Output, Self::Error> {
-    if self.min > self.max {
-      return Err(Err::Failure(<F as Parser<I>>::Error::from_error_kind(
-        input,
-        ErrorKind::ManyMN,
-      )));
+    type Output = Vec<<F as Parser<I>>::Output>;
+    type Error = <F as Parser<I>>::Error;
+    fn process<OM: OutputMode>(
+        &mut self,
+        mut input: I,
+    ) -> crate::PResult<OM, I, Self::Output, Self::Error> {
+        panic!("STUB: not implemented");
     }
-
-    let max_initial_capacity = MAX_INITIAL_CAPACITY_BYTES
-      / crate::lib::std::mem::size_of::<<F as Parser<I>>::Output>().max(1);
-    let mut res = OM::Output::bind(|| {
-      crate::lib::std::vec::Vec::with_capacity(self.min.min(max_initial_capacity))
-    });
-    for count in 0..self.max {
-      let len = input.input_len();
-      match self.parser.process::<OM>(input.clone()) {
-        Ok((tail, value)) => {
-          // infinite loop check: the parser must always consume
-          if tail.input_len() == len {
-            return Err(Err::Error(OM::Error::bind(|| {
-              <F as Parser<I>>::Error::from_error_kind(input, ErrorKind::ManyMN)
-            })));
-          }
-
-          res = OM::Output::combine(res, value, |mut res, value| {
-            res.push(value);
-            res
-          });
-          input = tail;
-        }
-        Err(Err::Error(e)) => {
-          if count < self.min {
-            return Err(Err::Error(OM::Error::map(e, |e| {
-              <F as Parser<I>>::Error::append(input, ErrorKind::ManyMN, e)
-            })));
-          } else {
-            return Ok((input, res));
-          }
-        }
-        Err(e) => {
-          return Err(e);
-        }
-      }
-    }
-
-    Ok((input, res))
-  }
 }
-
 /// Repeats the embedded parser, counting the results
 ///
 /// This stops on [`Err::Error`]. To instead chain an error up, see
@@ -701,59 +431,31 @@ where
 /// ```
 pub fn many0_count<I, E, F>(parser: F) -> impl Parser<I, Output = usize, Error = E>
 where
-  I: Clone + Input,
-  F: Parser<I, Error = E>,
-  E: ParseError<I>,
+    I: Clone + Input,
+    F: Parser<I, Error = E>,
+    E: ParseError<I>,
 {
-  Many0Count { parser }
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Parser implementation for the [many0_count] combinator
 pub struct Many0Count<F> {
-  parser: F,
+    parser: F,
 }
-
 impl<I, F> Parser<I> for Many0Count<F>
 where
-  I: Clone + Input,
-  F: Parser<I>,
+    I: Clone + Input,
+    F: Parser<I>,
 {
-  type Output = usize;
-  type Error = <F as Parser<I>>::Error;
-
-  fn process<OM: OutputMode>(
-    &mut self,
-    mut input: I,
-  ) -> crate::PResult<OM, I, Self::Output, Self::Error> {
-    let mut count = 0;
-
-    loop {
-      let input_ = input.clone();
-      let len = input.input_len();
-      match self
-        .parser
-        .process::<OutputM<Check, Check, OM::Incomplete>>(input_)
-      {
-        Ok((i, _)) => {
-          // infinite loop check: the parser must always consume
-          if i.input_len() == len {
-            return Err(Err::Error(OM::Error::bind(|| {
-              <F as Parser<I>>::Error::from_error_kind(input, ErrorKind::Many0Count)
-            })));
-          }
-
-          input = i;
-          count += 1;
-        }
-
-        Err(Err::Error(_)) => return Ok((input, OM::Output::bind(|| count))),
-        Err(Err::Failure(e)) => return Err(Err::Failure(e)),
-        Err(Err::Incomplete(i)) => return Err(Err::Incomplete(i)),
-      }
+    type Output = usize;
+    type Error = <F as Parser<I>>::Error;
+    fn process<OM: OutputMode>(
+        &mut self,
+        mut input: I,
+    ) -> crate::PResult<OM, I, Self::Output, Self::Error> {
+        panic!("STUB: not implemented");
     }
-  }
 }
-
 /// Runs the embedded parser, counting the results.
 ///
 /// This stops on [`Err::Error`] if there is at least one result. To instead chain an error up,
@@ -782,73 +484,31 @@ where
 /// ```
 pub fn many1_count<I, E, F>(parser: F) -> impl Parser<I, Output = usize, Error = E>
 where
-  I: Clone + Input,
-  F: Parser<I, Error = E>,
-  E: ParseError<I>,
+    I: Clone + Input,
+    F: Parser<I, Error = E>,
+    E: ParseError<I>,
 {
-  Many1Count { parser }
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Parser implementation for the [many1_count] combinator
 pub struct Many1Count<F> {
-  parser: F,
+    parser: F,
 }
-
 impl<I, F> Parser<I> for Many1Count<F>
 where
-  I: Clone + Input,
-  F: Parser<I>,
+    I: Clone + Input,
+    F: Parser<I>,
 {
-  type Output = usize;
-  type Error = <F as Parser<I>>::Error;
-
-  fn process<OM: OutputMode>(
-    &mut self,
-    input: I,
-  ) -> crate::PResult<OM, I, Self::Output, Self::Error> {
-    let mut count = 0;
-
-    match self
-      .parser
-      .process::<OutputM<Check, Check, OM::Incomplete>>(input.clone())
-    {
-      Err(Err::Error(_)) => Err(Err::Error(OM::Error::bind(move || {
-        <F as Parser<I>>::Error::from_error_kind(input, ErrorKind::Many1Count)
-      }))),
-      Err(Err::Failure(e)) => Err(Err::Failure(e)),
-      Err(Err::Incomplete(i)) => Err(Err::Incomplete(i)),
-      Ok((mut input, _)) => {
-        count += 1;
-
-        loop {
-          let input_ = input.clone();
-          let len = input.input_len();
-          match self
-            .parser
-            .process::<OutputM<Check, Check, OM::Incomplete>>(input_)
-          {
-            Ok((i, _)) => {
-              // infinite loop check: the parser must always consume
-              if i.input_len() == len {
-                return Err(Err::Error(OM::Error::bind(|| {
-                  <F as Parser<I>>::Error::from_error_kind(input, ErrorKind::Many1Count)
-                })));
-              }
-
-              input = i;
-              count += 1;
-            }
-
-            Err(Err::Error(_)) => return Ok((input, OM::Output::bind(|| count))),
-            Err(Err::Failure(e)) => return Err(Err::Failure(e)),
-            Err(Err::Incomplete(i)) => return Err(Err::Incomplete(i)),
-          }
-        }
-      }
+    type Output = usize;
+    type Error = <F as Parser<I>>::Error;
+    fn process<OM: OutputMode>(
+        &mut self,
+        input: I,
+    ) -> crate::PResult<OM, I, Self::Output, Self::Error> {
+        panic!("STUB: not implemented");
     }
-  }
 }
-
 /// Runs the embedded parser `count` times, gathering the results in a `Vec`
 ///
 /// # Arguments
@@ -872,65 +532,41 @@ where
 #[cfg(feature = "alloc")]
 #[cfg_attr(feature = "docsrs", doc(cfg(feature = "alloc")))]
 pub fn count<I, F>(
-  parser: F,
-  count: usize,
-) -> impl Parser<I, Output = Vec<<F as Parser<I>>::Output>, Error = <F as Parser<I>>::Error>
+    parser: F,
+    count: usize,
+) -> impl Parser<
+    I,
+    Output = Vec<<F as Parser<I>>::Output>,
+    Error = <F as Parser<I>>::Error,
+>
 where
-  I: Clone,
-  F: Parser<I>,
+    I: Clone,
+    F: Parser<I>,
 {
-  Count { parser, count }
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 #[cfg(feature = "alloc")]
 /// Parser implementation for the [count] combinator
 pub struct Count<F> {
-  parser: F,
-  count: usize,
+    parser: F,
+    count: usize,
 }
-
 #[cfg(feature = "alloc")]
 impl<I, F> Parser<I> for Count<F>
 where
-  I: Clone,
-  F: Parser<I>,
+    I: Clone,
+    F: Parser<I>,
 {
-  type Output = Vec<<F as Parser<I>>::Output>;
-  type Error = <F as Parser<I>>::Error;
-
-  fn process<OM: OutputMode>(&mut self, i: I) -> crate::PResult<OM, I, Self::Output, Self::Error> {
-    let mut input = i.clone();
-    let max_initial_capacity = MAX_INITIAL_CAPACITY_BYTES
-      / crate::lib::std::mem::size_of::<<F as Parser<I>>::Output>().max(1);
-    let mut res = OM::Output::bind(|| {
-      crate::lib::std::vec::Vec::with_capacity(self.count.min(max_initial_capacity))
-    });
-
-    for _ in 0..self.count {
-      let input_ = input.clone();
-      match self.parser.process::<OM>(input_) {
-        Ok((i, o)) => {
-          res = OM::Output::combine(res, o, |mut res, o| {
-            res.push(o);
-            res
-          });
-          input = i;
-        }
-        Err(Err::Error(e)) => {
-          return Err(Err::Error(OM::Error::map(e, |e| {
-            <F as Parser<I>>::Error::append(i, ErrorKind::Count, e)
-          })));
-        }
-        Err(e) => {
-          return Err(e);
-        }
-      }
+    type Output = Vec<<F as Parser<I>>::Output>;
+    type Error = <F as Parser<I>>::Error;
+    fn process<OM: OutputMode>(
+        &mut self,
+        i: I,
+    ) -> crate::PResult<OM, I, Self::Output, Self::Error> {
+        panic!("STUB: not implemented");
     }
-
-    Ok((input, res))
-  }
 }
-
 /// Runs the embedded parser repeatedly, filling the given slice with results.
 ///
 /// This parser fails if the input runs out before the given slice is full.
@@ -956,56 +592,36 @@ where
 /// assert_eq!(parser("abcabcabc"), Ok(("abc", ["abc", "abc"])));
 /// ```
 pub fn fill<'a, I, E, F>(
-  parser: F,
-  buf: &'a mut [<F as Parser<I>>::Output],
+    parser: F,
+    buf: &'a mut [<F as Parser<I>>::Output],
 ) -> impl Parser<I, Output = (), Error = E> + 'a
 where
-  I: Clone,
-  F: Parser<I, Error = E> + 'a,
-  E: ParseError<I>,
+    I: Clone,
+    F: Parser<I, Error = E> + 'a,
+    E: ParseError<I>,
 {
-  Fill { parser, buf }
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Parser implementation for the [fill] combinator
 pub struct Fill<'a, F, O> {
-  parser: F,
-  buf: &'a mut [O],
+    parser: F,
+    buf: &'a mut [O],
 }
-
 impl<'a, I, F, O> Parser<I> for Fill<'a, F, O>
 where
-  I: Clone,
-  F: Parser<I, Output = O>,
+    I: Clone,
+    F: Parser<I, Output = O>,
 {
-  type Output = ();
-  type Error = <F as Parser<I>>::Error;
-
-  fn process<OM: OutputMode>(&mut self, i: I) -> crate::PResult<OM, I, Self::Output, Self::Error> {
-    let mut input = i.clone();
-
-    for elem in self.buf.iter_mut() {
-      let input_ = input.clone();
-      match self.parser.process::<OM>(input_) {
-        Ok((i, o)) => {
-          OM::Output::map(o, |o| *elem = o);
-          input = i;
-        }
-        Err(Err::Error(e)) => {
-          return Err(Err::Error(OM::Error::map(e, |e| {
-            <F as Parser<I>>::Error::append(i, ErrorKind::Count, e)
-          })));
-        }
-        Err(e) => {
-          return Err(e);
-        }
-      }
+    type Output = ();
+    type Error = <F as Parser<I>>::Error;
+    fn process<OM: OutputMode>(
+        &mut self,
+        i: I,
+    ) -> crate::PResult<OM, I, Self::Output, Self::Error> {
+        panic!("STUB: not implemented");
     }
-
-    Ok((input, OM::Output::bind(|| ())))
-  }
 }
-
 /// Repeats the embedded parser, calling `g` to gather the results.
 ///
 /// This stops on [`Err::Error`]. To instead chain an error up, see
@@ -1042,73 +658,43 @@ where
 /// assert_eq!(parser(""), Ok(("", vec![])));
 /// ```
 pub fn fold_many0<I, E, F, G, H, R>(
-  parser: F,
-  init: H,
-  g: G,
+    parser: F,
+    init: H,
+    g: G,
 ) -> impl Parser<I, Output = R, Error = E>
 where
-  I: Clone + Input,
-  F: Parser<I, Error = E>,
-  G: FnMut(R, <F as Parser<I>>::Output) -> R,
-  H: FnMut() -> R,
-  E: ParseError<I>,
+    I: Clone + Input,
+    F: Parser<I, Error = E>,
+    G: FnMut(R, <F as Parser<I>>::Output) -> R,
+    H: FnMut() -> R,
+    E: ParseError<I>,
 {
-  FoldMany0 {
-    parser,
-    g,
-    init,
-    r: PhantomData,
-  }
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Parser implementation for the [fold_many0] combinator
 pub struct FoldMany0<F, G, Init, R> {
-  parser: F,
-  g: G,
-  init: Init,
-  r: PhantomData<R>,
+    parser: F,
+    g: G,
+    init: Init,
+    r: PhantomData<R>,
 }
-
 impl<I, F, G, Init, R> Parser<I> for FoldMany0<F, G, Init, R>
 where
-  I: Clone + Input,
-  F: Parser<I>,
-  G: FnMut(R, <F as Parser<I>>::Output) -> R,
-  Init: FnMut() -> R,
+    I: Clone + Input,
+    F: Parser<I>,
+    G: FnMut(R, <F as Parser<I>>::Output) -> R,
+    Init: FnMut() -> R,
 {
-  type Output = R;
-  type Error = <F as Parser<I>>::Error;
-
-  fn process<OM: OutputMode>(&mut self, i: I) -> crate::PResult<OM, I, Self::Output, Self::Error> {
-    let mut res = OM::Output::bind(|| (self.init)());
-    let mut input = i;
-
-    loop {
-      let i_ = input.clone();
-      let len = input.input_len();
-      match self.parser.process::<OM>(i_) {
-        Ok((i, o)) => {
-          // infinite loop check: the parser must always consume
-          if i.input_len() == len {
-            return Err(Err::Error(OM::Error::bind(|| {
-              <F as Parser<I>>::Error::from_error_kind(input, ErrorKind::Many0)
-            })));
-          }
-
-          res = OM::Output::combine(res, o, |res, o| (self.g)(res, o));
-          input = i;
-        }
-        Err(Err::Error(_)) => {
-          return Ok((input, res));
-        }
-        Err(e) => {
-          return Err(e);
-        }
-      }
+    type Output = R;
+    type Error = <F as Parser<I>>::Error;
+    fn process<OM: OutputMode>(
+        &mut self,
+        i: I,
+    ) -> crate::PResult<OM, I, Self::Output, Self::Error> {
+        panic!("STUB: not implemented");
     }
-  }
 }
-
 /// Repeats the embedded parser, calling `g` to gather the results.
 ///
 /// This stops on [`Err::Error`] if there is at least one result. To instead chain an error up,
@@ -1146,84 +732,43 @@ where
 /// assert_eq!(parser(""), Err(Err::Error(Error::new("", ErrorKind::Many1))));
 /// ```
 pub fn fold_many1<I, E, F, G, H, R>(
-  parser: F,
-  init: H,
-  g: G,
+    parser: F,
+    init: H,
+    g: G,
 ) -> impl Parser<I, Output = R, Error = E>
 where
-  I: Clone + Input,
-  F: Parser<I, Error = E>,
-  G: FnMut(R, <F as Parser<I>>::Output) -> R,
-  H: FnMut() -> R,
-  E: ParseError<I>,
+    I: Clone + Input,
+    F: Parser<I, Error = E>,
+    G: FnMut(R, <F as Parser<I>>::Output) -> R,
+    H: FnMut() -> R,
+    E: ParseError<I>,
 {
-  FoldMany1 {
-    parser,
-    g,
-    init,
-    r: PhantomData,
-  }
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Parser implementation for the [fold_many1] combinator
 pub struct FoldMany1<F, G, Init, R> {
-  parser: F,
-  g: G,
-  init: Init,
-  r: PhantomData<R>,
+    parser: F,
+    g: G,
+    init: Init,
+    r: PhantomData<R>,
 }
-
 impl<I, F, G, Init, R> Parser<I> for FoldMany1<F, G, Init, R>
 where
-  I: Clone + Input,
-  F: Parser<I>,
-  G: FnMut(R, <F as Parser<I>>::Output) -> R,
-  Init: FnMut() -> R,
+    I: Clone + Input,
+    F: Parser<I>,
+    G: FnMut(R, <F as Parser<I>>::Output) -> R,
+    Init: FnMut() -> R,
 {
-  type Output = R;
-  type Error = <F as Parser<I>>::Error;
-
-  fn process<OM: OutputMode>(&mut self, i: I) -> crate::PResult<OM, I, Self::Output, Self::Error> {
-    let mut res = OM::Output::bind(|| (self.init)());
-    let input = i.clone();
-
-    match self.parser.process::<OM>(input) {
-      Err(Err::Error(_)) => Err(Err::Error(OM::Error::bind(|| {
-        <F as Parser<I>>::Error::from_error_kind(i, ErrorKind::Many1)
-      }))),
-      Err(e) => Err(e),
-      Ok((i1, o1)) => {
-        res = OM::Output::combine(res, o1, |res, o| (self.g)(res, o));
-
-        let mut input = i1;
-        loop {
-          let i_ = input.clone();
-          let len = input.input_len();
-          match self.parser.process::<OM>(i_) {
-            Ok((i, o)) => {
-              // infinite loop check: the parser must always consume
-              if i.input_len() == len {
-                return Err(Err::Error(OM::Error::bind(|| {
-                  <F as Parser<I>>::Error::from_error_kind(input, ErrorKind::Many1)
-                })));
-              }
-
-              res = OM::Output::combine(res, o, |res, o| (self.g)(res, o));
-              input = i;
-            }
-            Err(Err::Error(_)) => {
-              return Ok((input, res));
-            }
-            Err(e) => {
-              return Err(e);
-            }
-          }
-        }
-      }
+    type Output = R;
+    type Error = <F as Parser<I>>::Error;
+    fn process<OM: OutputMode>(
+        &mut self,
+        i: I,
+    ) -> crate::PResult<OM, I, Self::Output, Self::Error> {
+        panic!("STUB: not implemented");
     }
-  }
 }
-
 /// Repeats the embedded parser `m..=n` times, calling `g` to gather the results
 ///
 /// This stops before `n` when the parser returns [`Err::Error`]. To instead chain an error up, see
@@ -1266,91 +811,47 @@ where
 /// assert_eq!(parser("abcabcabc"), Ok(("abc", vec!["abc", "abc"])));
 /// ```
 pub fn fold_many_m_n<I, E, F, G, H, R>(
-  min: usize,
-  max: usize,
-  parser: F,
-  init: H,
-  g: G,
+    min: usize,
+    max: usize,
+    parser: F,
+    init: H,
+    g: G,
 ) -> impl Parser<I, Output = R, Error = E>
 where
-  I: Clone + Input,
-  F: Parser<I, Error = E>,
-  G: FnMut(R, <F as Parser<I>>::Output) -> R,
-  H: FnMut() -> R,
-  E: ParseError<I>,
+    I: Clone + Input,
+    F: Parser<I, Error = E>,
+    G: FnMut(R, <F as Parser<I>>::Output) -> R,
+    H: FnMut() -> R,
+    E: ParseError<I>,
 {
-  FoldManyMN {
-    parser,
-    g,
-    init,
-    min,
-    max,
-    r: PhantomData,
-  }
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Parser implementation for the [fold_many_m_n] combinator
 pub struct FoldManyMN<F, G, Init, R> {
-  parser: F,
-  g: G,
-  init: Init,
-  r: PhantomData<R>,
-  min: usize,
-  max: usize,
+    parser: F,
+    g: G,
+    init: Init,
+    r: PhantomData<R>,
+    min: usize,
+    max: usize,
 }
-
 impl<I, F, G, Init, R> Parser<I> for FoldManyMN<F, G, Init, R>
 where
-  I: Clone + Input,
-  F: Parser<I>,
-  G: FnMut(R, <F as Parser<I>>::Output) -> R,
-  Init: FnMut() -> R,
+    I: Clone + Input,
+    F: Parser<I>,
+    G: FnMut(R, <F as Parser<I>>::Output) -> R,
+    Init: FnMut() -> R,
 {
-  type Output = R;
-  type Error = <F as Parser<I>>::Error;
-
-  fn process<OM: OutputMode>(
-    &mut self,
-    mut input: I,
-  ) -> crate::PResult<OM, I, Self::Output, Self::Error> {
-    if self.min > self.max {
-      return Err(Err::Error(OM::Error::bind(|| {
-        <F as Parser<I>>::Error::from_error_kind(input, ErrorKind::ManyMN)
-      })));
+    type Output = R;
+    type Error = <F as Parser<I>>::Error;
+    fn process<OM: OutputMode>(
+        &mut self,
+        mut input: I,
+    ) -> crate::PResult<OM, I, Self::Output, Self::Error> {
+        panic!("STUB: not implemented");
     }
-
-    let mut res = OM::Output::bind(|| (self.init)());
-    for count in 0..self.max {
-      let len = input.input_len();
-      match self.parser.process::<OM>(input.clone()) {
-        Ok((tail, value)) => {
-          // infinite loop check: the parser must always consume
-          if tail.input_len() == len {
-            return Err(Err::Error(OM::Error::bind(|| {
-              <F as Parser<I>>::Error::from_error_kind(tail, ErrorKind::ManyMN)
-            })));
-          }
-
-          res = OM::Output::combine(res, value, |res, o| (self.g)(res, o));
-          input = tail;
-        }
-        Err(Err::Error(err)) => {
-          if count < self.min {
-            return Err(Err::Error(OM::Error::map(err, |err| {
-              <F as Parser<I>>::Error::append(input, ErrorKind::ManyMN, err)
-            })));
-          } else {
-            break;
-          }
-        }
-        Err(e) => return Err(e),
-      }
-    }
-
-    Ok((input, res))
-  }
 }
-
 /// Gets a number from the parser and returns a
 /// subslice of the input of that size.
 /// If the parser returns `Incomplete`,
@@ -1372,14 +873,14 @@ where
 /// ```
 pub fn length_data<I, E, F>(f: F) -> impl Parser<I, Output = I, Error = E>
 where
-  I: Input,
-  <F as Parser<I>>::Output: ToUsize,
-  F: Parser<I, Error = E>,
-  E: ParseError<I>,
+    I: Input,
+    <F as Parser<I>>::Output: ToUsize,
+    F: Parser<I, Error = E>,
+    E: ParseError<I>,
 {
-  f.flat_map(|size| take(size))
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Gets a number from the first parser,
 /// takes a subslice of the input of that size,
 /// then applies the second parser on that subslice.
@@ -1403,74 +904,42 @@ where
 /// assert_eq!(parser(b"\x00\x03a"), Err(Err::Incomplete(Needed::new(2))));
 /// ```
 pub fn length_value<I, E, F, G>(
-  f: F,
-  g: G,
+    f: F,
+    g: G,
 ) -> impl Parser<I, Output = <G as Parser<I>>::Output, Error = E>
 where
-  I: Clone + Input,
-  <F as Parser<I>>::Output: ToUsize,
-  F: Parser<I, Error = E>,
-  G: Parser<I, Error = E>,
-  E: ParseError<I>,
+    I: Clone + Input,
+    <F as Parser<I>>::Output: ToUsize,
+    F: Parser<I, Error = E>,
+    G: Parser<I, Error = E>,
+    E: ParseError<I>,
 {
-  /*f.flat_map(|size| {
-    println!("got size: {size}");
-    take(size)
-  })
-  .and_then(g)*/
-  LengthValue {
-    length: f,
-    parser: g,
-    e: PhantomData,
-  }
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Parser implementation for the [length_value] combinator
 pub struct LengthValue<F, G, E> {
-  length: F,
-  parser: G,
-  e: PhantomData<E>,
+    length: F,
+    parser: G,
+    e: PhantomData<E>,
 }
-
 impl<I, F, G, E> Parser<I> for LengthValue<F, G, E>
 where
-  I: Clone + Input,
-  F: Parser<I, Error = E>,
-  G: Parser<I, Error = E>,
-  <F as Parser<I>>::Output: ToUsize,
-  E: ParseError<I>,
+    I: Clone + Input,
+    F: Parser<I, Error = E>,
+    G: Parser<I, Error = E>,
+    <F as Parser<I>>::Output: ToUsize,
+    E: ParseError<I>,
 {
-  type Output = <G as Parser<I>>::Output;
-  type Error = E;
-
-  fn process<OM: OutputMode>(
-    &mut self,
-    input: I,
-  ) -> crate::PResult<OM, I, Self::Output, Self::Error> {
-    let (i, length) = self
-      .length
-      .process::<OutputM<Emit, OM::Error, OM::Incomplete>>(input)?;
-
-    let length: usize = length.to_usize();
-
-    if let Some(needed) = length
-      .checked_sub(i.input_len())
-      .and_then(NonZeroUsize::new)
-    {
-      Err(Err::Incomplete(Needed::Size(needed)))
-    } else {
-      let (rest, i) = i.take_split(length);
-      match self.parser.process::<OM>(i.clone()) {
-        Err(Err::Incomplete(_)) => Err(Err::Error(OM::Error::bind(|| {
-          E::from_error_kind(i, ErrorKind::Complete)
-        }))),
-        Err(e) => Err(e),
-        Ok((_, o)) => Ok((rest, o)),
-      }
+    type Output = <G as Parser<I>>::Output;
+    type Error = E;
+    fn process<OM: OutputMode>(
+        &mut self,
+        input: I,
+    ) -> crate::PResult<OM, I, Self::Output, Self::Error> {
+        panic!("STUB: not implemented");
     }
-  }
 }
-
 /// Gets a number from the first parser,
 /// then applies the second parser that many times.
 /// # Arguments
@@ -1495,88 +964,44 @@ where
 /// ```
 #[cfg(feature = "alloc")]
 pub fn length_count<I, E, F, G>(
-  f: F,
-  g: G,
+    f: F,
+    g: G,
 ) -> impl Parser<I, Output = Vec<<G as Parser<I>>::Output>, Error = E>
 where
-  I: Clone,
-  <F as Parser<I>>::Output: ToUsize,
-  F: Parser<I, Error = E>,
-  G: Parser<I, Error = E>,
-  E: ParseError<I>,
+    I: Clone,
+    <F as Parser<I>>::Output: ToUsize,
+    F: Parser<I, Error = E>,
+    G: Parser<I, Error = E>,
+    E: ParseError<I>,
 {
-  LengthCount {
-    length: f,
-    parser: g,
-    e: PhantomData,
-  }
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 #[cfg(feature = "alloc")]
 /// Parser implementation for the [length_count] combinator
 pub struct LengthCount<F, G, E> {
-  length: F,
-  parser: G,
-  e: PhantomData<E>,
+    length: F,
+    parser: G,
+    e: PhantomData<E>,
 }
-
 #[cfg(feature = "alloc")]
 impl<I, F, G, E> Parser<I> for LengthCount<F, G, E>
 where
-  I: Clone,
-  F: Parser<I, Error = E>,
-  G: Parser<I, Error = E>,
-  <F as Parser<I>>::Output: ToUsize,
-  E: ParseError<I>,
+    I: Clone,
+    F: Parser<I, Error = E>,
+    G: Parser<I, Error = E>,
+    <F as Parser<I>>::Output: ToUsize,
+    E: ParseError<I>,
 {
-  type Output = Vec<<G as Parser<I>>::Output>;
-  type Error = E;
-
-  fn process<OM: OutputMode>(
-    &mut self,
-    input: I,
-  ) -> crate::PResult<OM, I, Self::Output, Self::Error> {
-    match self
-      .length
-      .process::<OutputM<Emit, OM::Error, OM::Incomplete>>(input)
-    {
-      Err(e) => Err(e),
-      Ok((i, count)) => {
-        let count = count.to_usize();
-        let mut input = i.clone();
-        let max_initial_capacity = MAX_INITIAL_CAPACITY_BYTES
-          / crate::lib::std::mem::size_of::<<F as Parser<I>>::Output>().max(1);
-        let mut res = OM::Output::bind(|| {
-          crate::lib::std::vec::Vec::with_capacity(count.min(max_initial_capacity))
-        });
-
-        for _ in 0..count {
-          let input_ = input.clone();
-          match self.parser.process::<OM>(input_) {
-            Ok((i, o)) => {
-              res = OM::Output::combine(res, o, |mut res, o| {
-                res.push(o);
-                res
-              });
-              input = i;
-            }
-            Err(Err::Error(e)) => {
-              return Err(Err::Error(OM::Error::map(e, |e| {
-                <F as Parser<I>>::Error::append(i, ErrorKind::Count, e)
-              })));
-            }
-            Err(e) => {
-              return Err(e);
-            }
-          }
-        }
-
-        Ok((input, res))
-      }
+    type Output = Vec<<G as Parser<I>>::Output>;
+    type Error = E;
+    fn process<OM: OutputMode>(
+        &mut self,
+        input: I,
+    ) -> crate::PResult<OM, I, Self::Output, Self::Error> {
+        panic!("STUB: not implemented");
     }
-  }
 }
-
 /// Repeats the embedded parser and collects the results in a type implementing `Extend + Default`.
 /// Fails if the amount of time the embedded parser is run is not
 /// within the specified range.
@@ -1663,89 +1088,41 @@ where
 #[cfg(feature = "alloc")]
 #[cfg_attr(feature = "docsrs", doc(cfg(feature = "alloc")))]
 pub fn many<I, E, Collection, F, G>(
-  range: G,
-  parser: F,
+    range: G,
+    parser: F,
 ) -> impl Parser<I, Output = Collection, Error = E>
 where
-  I: Clone + Input,
-  F: Parser<I, Error = E>,
-  Collection: Extend<<F as Parser<I>>::Output> + Default,
-  E: ParseError<I>,
-  G: NomRange<usize>,
+    I: Clone + Input,
+    F: Parser<I, Error = E>,
+    Collection: Extend<<F as Parser<I>>::Output> + Default,
+    E: ParseError<I>,
+    G: NomRange<usize>,
 {
-  Many {
-    parser,
-    range,
-    c: PhantomData,
-  }
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Parser implementation for the [many] combinator
 pub struct Many<F, R, Collection> {
-  parser: F,
-  range: R,
-  c: PhantomData<Collection>,
+    parser: F,
+    range: R,
+    c: PhantomData<Collection>,
 }
-
 impl<I, F, R, Collection> Parser<I> for Many<F, R, Collection>
 where
-  I: Clone + Input,
-  F: Parser<I>,
-  Collection: Extend<<F as Parser<I>>::Output> + Default,
-  R: NomRange<usize>,
+    I: Clone + Input,
+    F: Parser<I>,
+    Collection: Extend<<F as Parser<I>>::Output> + Default,
+    R: NomRange<usize>,
 {
-  type Output = Collection;
-  type Error = <F as Parser<I>>::Error;
-
-  fn process<OM: OutputMode>(
-    &mut self,
-    mut input: I,
-  ) -> crate::PResult<OM, I, Self::Output, Self::Error> {
-    if self.range.is_inverted() {
-      return Err(Err::Failure(<F as Parser<I>>::Error::from_error_kind(
-        input,
-        ErrorKind::Many,
-      )));
+    type Output = Collection;
+    type Error = <F as Parser<I>>::Error;
+    fn process<OM: OutputMode>(
+        &mut self,
+        mut input: I,
+    ) -> crate::PResult<OM, I, Self::Output, Self::Error> {
+        panic!("STUB: not implemented");
     }
-
-    let mut res = OM::Output::bind(Collection::default);
-
-    for count in self.range.bounded_iter() {
-      let len = input.input_len();
-      match self.parser.process::<OM>(input.clone()) {
-        Ok((tail, value)) => {
-          // infinite loop check: the parser must always consume
-          if tail.input_len() == len {
-            return Err(Err::Error(OM::Error::bind(|| {
-              <F as Parser<I>>::Error::from_error_kind(input, ErrorKind::Many)
-            })));
-          }
-
-          res = OM::Output::combine(res, value, |mut res, value| {
-            res.extend(Some(value));
-            res
-          });
-          input = tail;
-        }
-        Err(Err::Error(e)) => {
-          if !self.range.contains(&count) {
-            return Err(Err::Error(OM::Error::map(e, |e| {
-              <F as Parser<I>>::Error::append(input, ErrorKind::Many, e)
-            })));
-          } else {
-            return Ok((input, res));
-          }
-        }
-        Err(e) => {
-          return Err(e);
-        }
-      }
-    }
-
-    Ok((input, res))
-  }
 }
-
 /// Applies a parser and accumulates the results using a given
 /// function and initial value.
 /// Fails if the amount of time the embedded parser is run is not
@@ -1785,86 +1162,43 @@ where
 /// assert_eq!(parser("abcabcabc"), Ok(("abc", vec!["abc", "abc"])));
 /// ```
 pub fn fold<I, E, F, G, H, J, R>(
-  range: J,
-  parser: F,
-  init: H,
-  fold: G,
+    range: J,
+    parser: F,
+    init: H,
+    fold: G,
 ) -> impl Parser<I, Output = R, Error = E>
 where
-  I: Clone + Input,
-  F: Parser<I, Error = E>,
-  G: FnMut(R, <F as Parser<I>>::Output) -> R,
-  H: FnMut() -> R,
-  E: ParseError<I>,
-  J: NomRange<usize>,
+    I: Clone + Input,
+    F: Parser<I, Error = E>,
+    G: FnMut(R, <F as Parser<I>>::Output) -> R,
+    H: FnMut() -> R,
+    E: ParseError<I>,
+    J: NomRange<usize>,
 {
-  Fold {
-    parser,
-    init,
-    fold,
-    range,
-  }
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Parser implementation for the [fold] combinator
 pub struct Fold<F, G, H, Range> {
-  parser: F,
-  init: H,
-  fold: G,
-  range: Range,
+    parser: F,
+    init: H,
+    fold: G,
+    range: Range,
 }
-
 impl<I, F, G, H, Range, Res> Parser<I> for Fold<F, G, H, Range>
 where
-  I: Clone + Input,
-  F: Parser<I>,
-  G: FnMut(Res, <F as Parser<I>>::Output) -> Res,
-  H: FnMut() -> Res,
-  Range: NomRange<usize>,
+    I: Clone + Input,
+    F: Parser<I>,
+    G: FnMut(Res, <F as Parser<I>>::Output) -> Res,
+    H: FnMut() -> Res,
+    Range: NomRange<usize>,
 {
-  type Output = Res;
-  type Error = <F as Parser<I>>::Error;
-
-  fn process<OM: OutputMode>(
-    &mut self,
-    mut input: I,
-  ) -> crate::PResult<OM, I, Self::Output, Self::Error> {
-    if self.range.is_inverted() {
-      return Err(Err::Failure(<F as Parser<I>>::Error::from_error_kind(
-        input,
-        ErrorKind::Fold,
-      )));
+    type Output = Res;
+    type Error = <F as Parser<I>>::Error;
+    fn process<OM: OutputMode>(
+        &mut self,
+        mut input: I,
+    ) -> crate::PResult<OM, I, Self::Output, Self::Error> {
+        panic!("STUB: not implemented");
     }
-
-    let mut acc = OM::Output::bind(|| (self.init)());
-
-    for count in self.range.saturating_iter() {
-      let len = input.input_len();
-      match self.parser.process::<OM>(input.clone()) {
-        Ok((tail, value)) => {
-          // infinite loop check: the parser must always consume
-          if tail.input_len() == len {
-            return Err(Err::Error(OM::Error::bind(|| {
-              <F as Parser<I>>::Error::from_error_kind(tail, ErrorKind::Fold)
-            })));
-          }
-
-          acc = OM::Output::combine(acc, value, |acc, value| (self.fold)(acc, value));
-          input = tail;
-        }
-        Err(Err::Error(err)) => {
-          if !self.range.contains(&count) {
-            return Err(Err::Error(OM::Error::map(err, |err| {
-              <F as Parser<I>>::Error::append(input, ErrorKind::Fold, err)
-            })));
-          } else {
-            break;
-          }
-        }
-        Err(e) => return Err(e),
-      }
-    }
-
-    Ok((input, acc))
-  }
 }

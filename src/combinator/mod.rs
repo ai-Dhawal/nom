@@ -1,12 +1,8 @@
 //! General purpose combinators
-
 #![allow(unused_imports)]
-
 use core::marker::PhantomData;
-
 #[cfg(feature = "alloc")]
 use crate::lib::std::boxed::Box;
-
 use crate::error::{ErrorKind, FromExternalError, ParseError};
 use crate::internal::*;
 use crate::lib::std::borrow::Borrow;
@@ -17,10 +13,8 @@ use crate::lib::std::mem::transmute;
 use crate::lib::std::ops::{Range, RangeFrom, RangeTo};
 use crate::traits::{AsChar, Input, ParseTo};
 use crate::traits::{Compare, CompareResult, Offset};
-
 #[cfg(test)]
 mod tests;
-
 /// Return the remaining input.
 ///
 /// ```rust
@@ -32,11 +26,10 @@ mod tests;
 #[inline]
 pub fn rest<T, E: ParseError<T>>(input: T) -> IResult<T, T, E>
 where
-  T: Input,
+    T: Input,
 {
-  Ok(input.take_split(input.input_len()))
+    panic!("STUB: not implemented");
 }
-
 /// Return the length of the remaining input.
 ///
 /// ```rust
@@ -48,12 +41,10 @@ where
 #[inline]
 pub fn rest_len<T, E: ParseError<T>>(input: T) -> IResult<T, usize, E>
 where
-  T: Input,
+    T: Input,
 {
-  let len = input.input_len();
-  Ok((input, len))
+    panic!("STUB: not implemented");
 }
-
 /// Maps a function on the result of a parser.
 ///
 /// ```rust
@@ -71,14 +62,17 @@ where
 /// assert_eq!(parser.parse("abc"), Err(Err::Error(("abc", ErrorKind::Digit))));
 /// # }
 /// ```
-pub fn map<I, O, E: ParseError<I>, F, G>(parser: F, f: G) -> impl Parser<I, Output = O, Error = E>
+pub fn map<I, O, E: ParseError<I>, F, G>(
+    parser: F,
+    f: G,
+) -> impl Parser<I, Output = O, Error = E>
 where
-  F: Parser<I, Error = E>,
-  G: FnMut(<F as Parser<I>>::Output) -> O,
+    F: Parser<I, Error = E>,
+    G: FnMut(<F as Parser<I>>::Output) -> O,
 {
-  parser.map(f)
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Applies a function returning a `Result` over the result of a parser.
 ///
 /// ```rust
@@ -100,16 +94,16 @@ where
 /// # }
 /// ```
 pub fn map_res<I: Clone, O, E: ParseError<I> + FromExternalError<I, E2>, E2, F, G>(
-  parser: F,
-  f: G,
+    parser: F,
+    f: G,
 ) -> impl Parser<I, Output = O, Error = E>
 where
-  F: Parser<I, Error = E>,
-  G: FnMut(<F as Parser<I>>::Output) -> Result<O, E2>,
+    F: Parser<I, Error = E>,
+    G: FnMut(<F as Parser<I>>::Output) -> Result<O, E2>,
 {
-  parser.map_res(f)
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Applies a function returning an `Option` over the result of a parser.
 ///
 /// ```rust
@@ -131,16 +125,16 @@ where
 /// # }
 /// ```
 pub fn map_opt<I: Clone, O, E: ParseError<I>, F, G>(
-  parser: F,
-  f: G,
+    parser: F,
+    f: G,
 ) -> impl Parser<I, Output = O, Error = E>
 where
-  F: Parser<I, Error = E>,
-  G: FnMut(<F as Parser<I>>::Output) -> Option<O>,
+    F: Parser<I, Error = E>,
+    G: FnMut(<F as Parser<I>>::Output) -> Option<O>,
 {
-  parser.map_opt(f)
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Applies a parser over the result of another one.
 ///
 /// ```rust
@@ -158,16 +152,16 @@ where
 /// # }
 /// ```
 pub fn map_parser<I, O, E: ParseError<I>, F, G>(
-  parser: F,
-  applied_parser: G,
+    parser: F,
+    applied_parser: G,
 ) -> impl Parser<I, Output = O, Error = E>
 where
-  F: Parser<I, Error = E>,
-  G: Parser<<F as Parser<I>>::Output, Output = O, Error = E>,
+    F: Parser<I, Error = E>,
+    G: Parser<<F as Parser<I>>::Output, Output = O, Error = E>,
 {
-  parser.and_then(applied_parser)
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Creates a new parser from the output of the first parser, then apply that parser over the rest of the input.
 ///
 /// ```rust
@@ -184,17 +178,17 @@ where
 /// # }
 /// ```
 pub fn flat_map<I, O, E: ParseError<I>, F, G, H>(
-  parser: F,
-  applied_parser: G,
+    parser: F,
+    applied_parser: G,
 ) -> impl Parser<I, Output = O, Error = E>
 where
-  F: Parser<I, Error = E>,
-  G: FnMut(<F as Parser<I>>::Output) -> H,
-  H: Parser<I, Output = O, Error = E>,
+    F: Parser<I, Error = E>,
+    G: FnMut(<F as Parser<I>>::Output) -> H,
+    H: Parser<I, Output = O, Error = E>,
 {
-  parser.flat_map(applied_parser)
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Optional parser, will return `None` on [`Err::Error`].
 ///
 /// To chain an error up, see [`cut`].
@@ -214,42 +208,32 @@ where
 /// # }
 /// ```
 pub fn opt<I: Clone, E: ParseError<I>, F>(
-  f: F,
+    f: F,
 ) -> impl Parser<I, Output = Option<<F as Parser<I>>::Output>, Error = E>
 where
-  F: Parser<I, Error = E>,
+    F: Parser<I, Error = E>,
 {
-  Opt { parser: f }
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Parser implementation for [opt]
 pub struct Opt<F> {
-  parser: F,
+    parser: F,
 }
-
 impl<I, F: Parser<I>> Parser<I> for Opt<F>
 where
-  I: Clone,
+    I: Clone,
 {
-  type Output = Option<<F as Parser<I>>::Output>;
-
-  type Error = <F as Parser<I>>::Error;
-
-  #[inline(always)]
-  fn process<OM: OutputMode>(&mut self, input: I) -> PResult<OM, I, Self::Output, Self::Error> {
-    let i = input.clone();
-    match self
-      .parser
-      .process::<OutputM<OM::Output, Check, OM::Incomplete>>(input)
-    {
-      Ok((i, o)) => Ok((i, OM::Output::map(o, Some))),
-      Err(Err::Error(_)) => Ok((i, OM::Output::bind(|| None))),
-      Err(Err::Failure(e)) => Err(Err::Failure(e)),
-      Err(Err::Incomplete(i)) => Err(Err::Incomplete(i)),
+    type Output = Option<<F as Parser<I>>::Output>;
+    type Error = <F as Parser<I>>::Error;
+    #[inline(always)]
+    fn process<OM: OutputMode>(
+        &mut self,
+        input: I,
+    ) -> PResult<OM, I, Self::Output, Self::Error> {
+        panic!("STUB: not implemented");
     }
-  }
 }
-
 /// Calls the parser if the condition is met.
 ///
 /// ```rust
@@ -269,39 +253,32 @@ where
 /// # }
 /// ```
 pub fn cond<I, E: ParseError<I>, F>(
-  b: bool,
-  f: F,
+    b: bool,
+    f: F,
 ) -> impl Parser<I, Output = Option<<F as Parser<I>>::Output>, Error = E>
 where
-  F: Parser<I, Error = E>,
+    F: Parser<I, Error = E>,
 {
-  Cond {
-    parser: if b { Some(f) } else { None },
-  }
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Parser implementation for [cond]
 pub struct Cond<F> {
-  parser: Option<F>,
+    parser: Option<F>,
 }
-
 impl<I, F> Parser<I> for Cond<F>
 where
-  F: Parser<I>,
+    F: Parser<I>,
 {
-  type Output = Option<<F as Parser<I>>::Output>;
-  type Error = <F as Parser<I>>::Error;
-
-  fn process<OM: OutputMode>(&mut self, input: I) -> PResult<OM, I, Self::Output, Self::Error> {
-    match &mut self.parser {
-      None => Ok((input, OM::Output::bind(|| None))),
-      Some(f) => f
-        .process::<OM>(input)
-        .map(|(i, o)| (i, OM::Output::map(o, Some))),
+    type Output = Option<<F as Parser<I>>::Output>;
+    type Error = <F as Parser<I>>::Error;
+    fn process<OM: OutputMode>(
+        &mut self,
+        input: I,
+    ) -> PResult<OM, I, Self::Output, Self::Error> {
+        panic!("STUB: not implemented");
     }
-  }
 }
-
 /// Tries to apply its parser without consuming the input.
 ///
 /// ```rust
@@ -317,36 +294,32 @@ where
 /// # }
 /// ```
 pub fn peek<I: Clone, F>(
-  parser: F,
+    parser: F,
 ) -> impl Parser<I, Output = <F as Parser<I>>::Output, Error = <F as Parser<I>>::Error>
 where
-  F: Parser<I>,
+    F: Parser<I>,
 {
-  Peek { parser }
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Parsr implementation for [peek]
 pub struct Peek<F> {
-  parser: F,
+    parser: F,
 }
-
 impl<I, F> Parser<I> for Peek<F>
 where
-  I: Clone,
-  F: Parser<I>,
+    I: Clone,
+    F: Parser<I>,
 {
-  type Output = <F as Parser<I>>::Output;
-  type Error = <F as Parser<I>>::Error;
-
-  fn process<OM: OutputMode>(&mut self, input: I) -> PResult<OM, I, Self::Output, Self::Error> {
-    let i = input.clone();
-    match self.parser.process::<OM>(input) {
-      Ok((_, o)) => Ok((i, o)),
-      Err(e) => Err(e),
+    type Output = <F as Parser<I>>::Output;
+    type Error = <F as Parser<I>>::Error;
+    fn process<OM: OutputMode>(
+        &mut self,
+        input: I,
+    ) -> PResult<OM, I, Self::Output, Self::Error> {
+        panic!("STUB: not implemented");
     }
-  }
 }
-
 /// returns its input if it is at the end of input data
 ///
 /// When we're at the end of the data, this combinator
@@ -364,14 +337,8 @@ where
 /// # }
 /// ```
 pub fn eof<I: Input + Clone, E: ParseError<I>>(input: I) -> IResult<I, I, E> {
-  if input.input_len() == 0 {
-    let clone = input.clone();
-    Ok((input, clone))
-  } else {
-    Err(Err::Error(E::from_error_kind(input, ErrorKind::Eof)))
-  }
+    panic!("STUB: not implemented");
 }
-
 /// Transforms Incomplete into `Error`.
 ///
 /// ```rust
@@ -387,43 +354,32 @@ pub fn eof<I: Input + Clone, E: ParseError<I>>(input: I) -> IResult<I, I, E> {
 /// # }
 /// ```
 pub fn complete<I: Clone, O, E: ParseError<I>, F>(
-  parser: F,
+    parser: F,
 ) -> impl Parser<I, Output = O, Error = E>
 where
-  F: Parser<I, Output = O, Error = E>,
+    F: Parser<I, Output = O, Error = E>,
 {
-  MakeComplete { parser }
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Parser implementation for [complete]
 pub struct MakeComplete<F> {
-  parser: F,
+    parser: F,
 }
-
 impl<I, F> Parser<I> for MakeComplete<F>
 where
-  I: Clone,
-  F: Parser<I>,
+    I: Clone,
+    F: Parser<I>,
 {
-  type Output = <F as Parser<I>>::Output;
-  type Error = <F as Parser<I>>::Error;
-
-  fn process<OM: OutputMode>(&mut self, input: I) -> PResult<OM, I, Self::Output, Self::Error> {
-    let i = input.clone();
-
-    match self
-      .parser
-      .process::<OutputM<OM::Output, OM::Error, Complete>>(input)
-    {
-      Err(Err::Incomplete(_)) => Err(Err::Error(OM::Error::bind(|| {
-        <F as Parser<I>>::Error::from_error_kind(i, ErrorKind::Complete)
-      }))),
-      Err(e) => Err(e),
-      Ok(o) => Ok(o),
+    type Output = <F as Parser<I>>::Output;
+    type Error = <F as Parser<I>>::Error;
+    fn process<OM: OutputMode>(
+        &mut self,
+        input: I,
+    ) -> PResult<OM, I, Self::Output, Self::Error> {
+        panic!("STUB: not implemented");
     }
-  }
 }
-
 /// Succeeds if all the input has been consumed by its child parser.
 ///
 /// ```rust
@@ -440,40 +396,33 @@ where
 /// # }
 /// ```
 pub fn all_consuming<I, E: ParseError<I>, F>(
-  parser: F,
+    parser: F,
 ) -> impl Parser<I, Output = <F as Parser<I>>::Output, Error = E>
 where
-  I: Input,
-  F: Parser<I, Error = E>,
+    I: Input,
+    F: Parser<I, Error = E>,
 {
-  AllConsuming { parser }
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Parser implementation for [all_consuming]
 pub struct AllConsuming<F> {
-  parser: F,
+    parser: F,
 }
-
 impl<I, F> Parser<I> for AllConsuming<F>
 where
-  I: Input,
-  F: Parser<I>,
+    I: Input,
+    F: Parser<I>,
 {
-  type Output = <F as Parser<I>>::Output;
-  type Error = <F as Parser<I>>::Error;
-
-  fn process<OM: OutputMode>(&mut self, input: I) -> PResult<OM, I, Self::Output, Self::Error> {
-    let (input, res) = self.parser.process::<OM>(input)?;
-    if input.input_len() == 0 {
-      Ok((input, res))
-    } else {
-      Err(Err::Error(OM::Error::bind(|| {
-        <F as Parser<I>>::Error::from_error_kind(input, ErrorKind::Eof)
-      })))
+    type Output = <F as Parser<I>>::Output;
+    type Error = <F as Parser<I>>::Error;
+    fn process<OM: OutputMode>(
+        &mut self,
+        input: I,
+    ) -> PResult<OM, I, Self::Output, Self::Error> {
+        panic!("STUB: not implemented");
     }
-  }
 }
-
 /// Returns the result of the child parser if it satisfies a verification function.
 ///
 /// The verification function takes as argument a reference to the output of the
@@ -493,56 +442,40 @@ where
 /// # }
 /// ```
 pub fn verify<I: Clone, O2, E: ParseError<I>, F, G>(
-  first: F,
-  second: G,
+    first: F,
+    second: G,
 ) -> impl Parser<I, Output = <F as Parser<I>>::Output, Error = E>
 where
-  F: Parser<I, Error = E>,
-  G: Fn(&O2) -> bool,
-  <F as Parser<I>>::Output: Borrow<O2>,
-  O2: ?Sized,
+    F: Parser<I, Error = E>,
+    G: Fn(&O2) -> bool,
+    <F as Parser<I>>::Output: Borrow<O2>,
+    O2: ?Sized,
 {
-  Verify {
-    first,
-    second,
-    o2: PhantomData,
-  }
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Parser iplementation for verify
 pub struct Verify<F, G, O2: ?Sized> {
-  first: F,
-  second: G,
-  o2: PhantomData<O2>,
+    first: F,
+    second: G,
+    o2: PhantomData<O2>,
 }
-
 impl<I, F: Parser<I>, G, O2> Parser<I> for Verify<F, G, O2>
 where
-  I: Clone,
-  G: Fn(&O2) -> bool,
-  <F as Parser<I>>::Output: Borrow<O2>,
-  O2: ?Sized,
+    I: Clone,
+    G: Fn(&O2) -> bool,
+    <F as Parser<I>>::Output: Borrow<O2>,
+    O2: ?Sized,
 {
-  type Output = <F as Parser<I>>::Output;
-
-  type Error = <F as Parser<I>>::Error;
-
-  fn process<OM: OutputMode>(&mut self, input: I) -> PResult<OM, I, Self::Output, Self::Error> {
-    let (i, o) = self
-      .first
-      .process::<OutputM<Emit, OM::Error, OM::Incomplete>>(input.clone())?;
-
-    if (self.second)(o.borrow()) {
-      Ok((i, OM::Output::bind(|| o)))
-    } else {
-      Err(Err::Error(OM::Error::bind(move || {
-        let e: ErrorKind = ErrorKind::Verify;
-        <F as Parser<I>>::Error::from_error_kind(input, e)
-      })))
+    type Output = <F as Parser<I>>::Output;
+    type Error = <F as Parser<I>>::Error;
+    fn process<OM: OutputMode>(
+        &mut self,
+        input: I,
+    ) -> PResult<OM, I, Self::Output, Self::Error> {
+        panic!("STUB: not implemented");
     }
-  }
 }
-
 /// Returns the provided value if the child parser succeeds.
 ///
 /// ```rust
@@ -558,15 +491,15 @@ where
 /// # }
 /// ```
 pub fn value<I, O1: Clone, E: ParseError<I>, F>(
-  val: O1,
-  parser: F,
+    val: O1,
+    parser: F,
 ) -> impl Parser<I, Output = O1, Error = E>
 where
-  F: Parser<I, Error = E>,
+    F: Parser<I, Error = E>,
 {
-  parser.map(move |_| val.clone())
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Succeeds if the child parser returns an error.
 ///
 /// ```rust
@@ -581,38 +514,33 @@ where
 /// assert_eq!(parser.parse("abcd"), Err(Err::Error(("abcd", ErrorKind::Not))));
 /// # }
 /// ```
-pub fn not<I: Clone, E: ParseError<I>, F>(parser: F) -> impl Parser<I, Output = (), Error = E>
+pub fn not<I: Clone, E: ParseError<I>, F>(
+    parser: F,
+) -> impl Parser<I, Output = (), Error = E>
 where
-  F: Parser<I, Error = E>,
+    F: Parser<I, Error = E>,
 {
-  Not { parser }
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Parser implementation for [not]
 pub struct Not<F> {
-  parser: F,
+    parser: F,
 }
-
 impl<I, F> Parser<I> for Not<F>
 where
-  I: Clone,
-  F: Parser<I>,
+    I: Clone,
+    F: Parser<I>,
 {
-  type Output = ();
-  type Error = <F as Parser<I>>::Error;
-
-  fn process<OM: OutputMode>(&mut self, input: I) -> PResult<OM, I, Self::Output, Self::Error> {
-    let i = input.clone();
-    match self.parser.process::<OM>(input) {
-      Ok(_) => Err(Err::Error(OM::Error::bind(|| {
-        <F as Parser<I>>::Error::from_error_kind(i, ErrorKind::Not)
-      }))),
-      Err(Err::Error(_)) => Ok((i, OM::Output::bind(|| ()))),
-      Err(e) => Err(e),
+    type Output = ();
+    type Error = <F as Parser<I>>::Error;
+    fn process<OM: OutputMode>(
+        &mut self,
+        input: I,
+    ) -> PResult<OM, I, Self::Output, Self::Error> {
+        panic!("STUB: not implemented");
     }
-  }
 }
-
 /// If the child parser was successful, return the consumed input as produced value.
 ///
 /// ```rust
@@ -629,43 +557,33 @@ where
 /// # }
 /// ```
 pub fn recognize<I: Clone + Offset + Input, E: ParseError<I>, F>(
-  parser: F,
+    parser: F,
 ) -> impl Parser<I, Output = I, Error = E>
 where
-  F: Parser<I, Error = E>,
+    F: Parser<I, Error = E>,
 {
-  Recognize { parser }
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Parser implementation for [recognize]
 pub struct Recognize<F> {
-  parser: F,
+    parser: F,
 }
-
 impl<I, F> Parser<I> for Recognize<F>
 where
-  I: Clone + Offset + Input,
-  F: Parser<I>,
+    I: Clone + Offset + Input,
+    F: Parser<I>,
 {
-  type Output = I;
-  type Error = <F as Parser<I>>::Error;
-
-  #[inline(always)]
-  fn process<OM: OutputMode>(&mut self, input: I) -> PResult<OM, I, Self::Output, Self::Error> {
-    let i = input.clone();
-    match self
-      .parser
-      .process::<OutputM<Check, OM::Error, OM::Incomplete>>(i)
-    {
-      Ok((i, _)) => {
-        let index = input.offset(&i);
-        Ok((i, OM::Output::bind(|| input.take(index))))
-      }
-      Err(e) => Err(e),
+    type Output = I;
+    type Error = <F as Parser<I>>::Error;
+    #[inline(always)]
+    fn process<OM: OutputMode>(
+        &mut self,
+        input: I,
+    ) -> PResult<OM, I, Self::Output, Self::Error> {
+        panic!("STUB: not implemented");
     }
-  }
 }
-
 /// if the child parser was successful, return the consumed input with the output
 /// as a tuple. Functions similarly to [recognize](fn.recognize.html) except it
 /// returns the parser output as well.
@@ -704,49 +622,35 @@ where
 /// # }
 /// ```
 pub fn consumed<I, F, E>(
-  parser: F,
+    parser: F,
 ) -> impl Parser<I, Output = (I, <F as Parser<I>>::Output), Error = E>
 where
-  I: Clone + Offset + Input,
-  E: ParseError<I>,
-  F: Parser<I, Error = E>,
+    I: Clone + Offset + Input,
+    E: ParseError<I>,
+    F: Parser<I, Error = E>,
 {
-  Consumed { parser }
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Parser implementation for [consumed]
 pub struct Consumed<F> {
-  parser: F,
+    parser: F,
 }
-
 impl<I, F> Parser<I> for Consumed<F>
 where
-  I: Clone + Offset + Input,
-  F: Parser<I>,
+    I: Clone + Offset + Input,
+    F: Parser<I>,
 {
-  type Output = (I, <F as Parser<I>>::Output);
-  type Error = <F as Parser<I>>::Error;
-
-  #[inline(always)]
-  fn process<OM: OutputMode>(&mut self, input: I) -> PResult<OM, I, Self::Output, Self::Error> {
-    let i = input.clone();
-    match self.parser.process::<OM>(i) {
-      Ok((remaining, result)) => {
-        let index = input.offset(&remaining);
-
-        Ok((
-          remaining,
-          OM::Output::map(result, |res| {
-            let consumed = input.take(index);
-            (consumed, res)
-          }),
-        ))
-      }
-      Err(e) => Err(e),
+    type Output = (I, <F as Parser<I>>::Output);
+    type Error = <F as Parser<I>>::Error;
+    #[inline(always)]
+    fn process<OM: OutputMode>(
+        &mut self,
+        input: I,
+    ) -> PResult<OM, I, Self::Output, Self::Error> {
+        panic!("STUB: not implemented");
     }
-  }
 }
-
 /// Transforms an [`Err::Error`] (recoverable) to [`Err::Failure`] (unrecoverable)
 ///
 /// This commits the parse result, preventing alternative branch paths like with
@@ -799,41 +703,32 @@ where
 /// # }
 /// ```
 pub fn cut<I, E: ParseError<I>, F>(
-  parser: F,
+    parser: F,
 ) -> impl Parser<I, Output = <F as Parser<I>>::Output, Error = E>
 where
-  F: Parser<I, Error = E>,
+    F: Parser<I, Error = E>,
 {
-  Cut { parser }
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Parser implementation for [cut]
 pub struct Cut<F> {
-  parser: F,
+    parser: F,
 }
-
 impl<I, F> Parser<I> for Cut<F>
 where
-  F: Parser<I>,
+    F: Parser<I>,
 {
-  type Output = <F as Parser<I>>::Output;
-
-  type Error = <F as Parser<I>>::Error;
-
-  #[inline(always)]
-  fn process<OM: OutputMode>(&mut self, input: I) -> PResult<OM, I, Self::Output, Self::Error> {
-    match self
-      .parser
-      .process::<OutputM<OM::Output, Emit, OM::Incomplete>>(input)
-    {
-      Err(Err::Error(e)) => Err(Err::Failure(e)),
-      Err(Err::Failure(e)) => Err(Err::Failure(e)),
-      Err(Err::Incomplete(i)) => Err(Err::Incomplete(i)),
-      Ok((i, o)) => Ok((i, o)),
+    type Output = <F as Parser<I>>::Output;
+    type Error = <F as Parser<I>>::Error;
+    #[inline(always)]
+    fn process<OM: OutputMode>(
+        &mut self,
+        input: I,
+    ) -> PResult<OM, I, Self::Output, Self::Error> {
+        panic!("STUB: not implemented");
     }
-  }
 }
-
 /// automatically converts the child parser's result to another type
 ///
 /// it will be able to convert the output value and the error value
@@ -858,15 +753,15 @@ where
 /// ```
 pub fn into<I, O1, O2, E1, E2, F>(parser: F) -> impl Parser<I, Output = O2, Error = E2>
 where
-  O2: From<O1>,
-  E2: From<E1>,
-  E1: ParseError<I>,
-  E2: ParseError<I>,
-  F: Parser<I, Output = O1, Error = E1>,
+    O2: From<O1>,
+    E2: From<E1>,
+    E1: ParseError<I>,
+    E2: ParseError<I>,
+    F: Parser<I, Output = O1, Error = E1>,
 {
-  parser.into::<O2, E2>()
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Creates an iterator from input data and a parser.
 ///
 /// Call the iterator's [ParserIterator::finish] method to get the remaining input if successful,
@@ -889,77 +784,39 @@ where
 /// ```
 pub fn iterator<Input, Error, F>(input: Input, f: F) -> ParserIterator<Input, Error, F>
 where
-  F: Parser<Input>,
-  Error: ParseError<Input>,
+    F: Parser<Input>,
+    Error: ParseError<Input>,
 {
-  ParserIterator {
-    iterator: f,
-    input,
-    state: Some(State::Running),
-  }
+    panic!("STUB: not implemented");
 }
-
 /// Main structure associated to the [iterator] function.
 pub struct ParserIterator<I, E, F> {
-  iterator: F,
-  input: I,
-  state: Option<State<E>>,
+    iterator: F,
+    input: I,
+    state: Option<State<E>>,
 }
-
 impl<I: Clone, E, F> ParserIterator<I, E, F> {
-  /// Returns the remaining input if parsing was successful, or the error if we encountered an error.
-  pub fn finish(mut self) -> IResult<I, (), E> {
-    match self.state.take().unwrap() {
-      State::Running | State::Done => Ok((self.input, ())),
-      State::Failure(e) => Err(Err::Failure(e)),
-      State::Incomplete(i) => Err(Err::Incomplete(i)),
+    /// Returns the remaining input if parsing was successful, or the error if we encountered an error.
+    pub fn finish(mut self) -> IResult<I, (), E> {
+        panic!("STUB: not implemented");
     }
-  }
 }
-
 impl<Input, Output, Error, F> core::iter::Iterator for ParserIterator<Input, Error, F>
 where
-  F: Parser<Input, Output = Output, Error = Error>,
-  Input: Clone,
+    F: Parser<Input, Output = Output, Error = Error>,
+    Input: Clone,
 {
-  type Item = Output;
-
-  fn next(&mut self) -> Option<Self::Item> {
-    if let State::Running = self.state.take().unwrap() {
-      let input = self.input.clone();
-
-      match (self.iterator).parse(input) {
-        Ok((i, o)) => {
-          self.input = i;
-          self.state = Some(State::Running);
-          Some(o)
-        }
-        Err(Err::Error(_)) => {
-          self.state = Some(State::Done);
-          None
-        }
-        Err(Err::Failure(e)) => {
-          self.state = Some(State::Failure(e));
-          None
-        }
-        Err(Err::Incomplete(i)) => {
-          self.state = Some(State::Incomplete(i));
-          None
-        }
-      }
-    } else {
-      None
+    type Item = Output;
+    fn next(&mut self) -> Option<Self::Item> {
+        panic!("STUB: not implemented");
     }
-  }
 }
-
 enum State<E> {
-  Running,
-  Done,
-  Failure(E),
-  Incomplete(Needed),
+    Running,
+    Done,
+    Failure(E),
+    Incomplete(Needed),
 }
-
 /// a parser which always succeeds with given value without consuming any input.
 ///
 /// It can be used for example as the last alternative in `alt` to
@@ -981,32 +838,31 @@ enum State<E> {
 /// assert_eq!(sign.parse("10"), Ok(("10", 1)));
 /// # }
 /// ```
-pub fn success<I, O: Clone, E: ParseError<I>>(val: O) -> impl Parser<I, Output = O, Error = E> {
-  Success {
-    val,
-    e: PhantomData,
-  }
+pub fn success<I, O: Clone, E: ParseError<I>>(
+    val: O,
+) -> impl Parser<I, Output = O, Error = E> {
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Parser implementation for [success]
 pub struct Success<O: Clone, E> {
-  val: O,
-  e: PhantomData<E>,
+    val: O,
+    e: PhantomData<E>,
 }
-
 impl<I, O, E> Parser<I> for Success<O, E>
 where
-  O: Clone,
-  E: ParseError<I>,
+    O: Clone,
+    E: ParseError<I>,
 {
-  type Output = O;
-  type Error = E;
-
-  fn process<OM: OutputMode>(&mut self, input: I) -> PResult<OM, I, Self::Output, Self::Error> {
-    Ok((input, OM::Output::bind(|| self.val.clone())))
-  }
+    type Output = O;
+    type Error = E;
+    fn process<OM: OutputMode>(
+        &mut self,
+        input: I,
+    ) -> PResult<OM, I, Self::Output, Self::Error> {
+        panic!("STUB: not implemented");
+    }
 }
-
 /// A parser which always fails.
 ///
 /// ```rust
@@ -1017,28 +873,24 @@ where
 /// assert_eq!(fail::<_, &str, _>().parse(s), Err(Err::Error((s, ErrorKind::Fail))));
 /// ```
 pub fn fail<I, O, E: ParseError<I>>() -> impl Parser<I, Output = O, Error = E> {
-  Fail {
-    o: PhantomData,
-    e: PhantomData,
-  }
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Parser implementation for [fail]
 pub struct Fail<O, E> {
-  o: PhantomData<O>,
-  e: PhantomData<E>,
+    o: PhantomData<O>,
+    e: PhantomData<E>,
 }
-
 impl<I, O, E> Parser<I> for Fail<O, E>
 where
-  E: ParseError<I>,
+    E: ParseError<I>,
 {
-  type Output = O;
-  type Error = E;
-
-  fn process<OM: OutputMode>(&mut self, input: I) -> PResult<OM, I, Self::Output, Self::Error> {
-    Err(Err::Error(OM::Error::bind(|| {
-      E::from_error_kind(input, ErrorKind::Fail)
-    })))
-  }
+    type Output = O;
+    type Error = E;
+    fn process<OM: OutputMode>(
+        &mut self,
+        input: I,
+    ) -> PResult<OM, I, Self::Output, Self::Error> {
+        panic!("STUB: not implemented");
+    }
 }

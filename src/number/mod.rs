@@ -1,102 +1,60 @@
 //! Parsers recognizing numbers
-
-use core::{
-  marker::PhantomData,
-  ops::{Add, Shl},
-};
-
+use core::{marker::PhantomData, ops::{Add, Shl}};
 use crate::{
-  branch::alt,
-  character::{char, digit1},
-  combinator::{cut, map, opt, recognize},
-  error::{make_error, ErrorKind, ParseError},
-  sequence::pair,
-  AsBytes, AsChar, Compare, Either, Emit, Err, Input, IsStreaming, Mode, Needed, Offset, OutputM,
-  Parser,
+    branch::alt, character::{char, digit1},
+    combinator::{cut, map, opt, recognize},
+    error::{make_error, ErrorKind, ParseError},
+    sequence::pair, AsBytes, AsChar, Compare, Either, Emit, Err, Input, IsStreaming,
+    Mode, Needed, Offset, OutputM, Parser,
 };
-
 pub mod complete;
 pub mod streaming;
-
 /// Configurable endianness
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
 pub enum Endianness {
-  /// Big endian
-  Big,
-  /// Little endian
-  Little,
-  /// Will match the host's endianness
-  Native,
+    /// Big endian
+    Big,
+    /// Little endian
+    Little,
+    /// Will match the host's endianness
+    Native,
 }
-
 /// creates a big endian unsigned integer parser
 ///
 /// * `bound`: the number of bytes that will be read
 /// * `Uint`: the output type
 #[inline]
-fn be_uint<I, Uint, E: ParseError<I>>(bound: usize) -> impl Parser<I, Output = Uint, Error = E>
+fn be_uint<I, Uint, E: ParseError<I>>(
+    bound: usize,
+) -> impl Parser<I, Output = Uint, Error = E>
 where
-  I: Input<Item = u8>,
-  Uint: Default + Shl<u8, Output = Uint> + Add<Uint, Output = Uint> + From<u8>,
+    I: Input<Item = u8>,
+    Uint: Default + Shl<u8, Output = Uint> + Add<Uint, Output = Uint> + From<u8>,
 {
-  BeUint {
-    bound,
-    e: PhantomData,
-    u: PhantomData,
-  }
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Big endian unsigned integer parser
 struct BeUint<Uint, E> {
-  bound: usize,
-  e: PhantomData<E>,
-  u: PhantomData<Uint>,
+    bound: usize,
+    e: PhantomData<E>,
+    u: PhantomData<Uint>,
 }
-
 impl<I, Uint, E: ParseError<I>> Parser<I> for BeUint<Uint, E>
 where
-  I: Input<Item = u8>,
-  Uint: Default + Shl<u8, Output = Uint> + Add<Uint, Output = Uint> + From<u8>,
+    I: Input<Item = u8>,
+    Uint: Default + Shl<u8, Output = Uint> + Add<Uint, Output = Uint> + From<u8>,
 {
-  type Output = Uint;
-  type Error = E;
-
-  #[inline(always)]
-  fn process<OM: crate::OutputMode>(
-    &mut self,
-    input: I,
-  ) -> crate::PResult<OM, I, Self::Output, Self::Error> {
-    if input.input_len() < self.bound {
-      if OM::Incomplete::is_streaming() {
-        Err(Err::Incomplete(Needed::new(self.bound - input.input_len())))
-      } else {
-        Err(Err::Error(OM::Error::bind(|| {
-          make_error(input, ErrorKind::Eof)
-        })))
-      }
-    } else {
-      let res = OM::Output::bind(|| {
-        let mut res = Uint::default();
-
-        // special case to avoid shift a byte with overflow
-        if self.bound > 1 {
-          for byte in input.iter_elements().take(self.bound) {
-            res = (res << 8) + byte.into();
-          }
-        } else {
-          for byte in input.iter_elements().take(self.bound) {
-            res = byte.into();
-          }
-        }
-
-        res
-      });
-
-      Ok((input.take_from(self.bound), res))
+    type Output = Uint;
+    type Error = E;
+    #[inline(always)]
+    fn process<OM: crate::OutputMode>(
+        &mut self,
+        input: I,
+    ) -> crate::PResult<OM, I, Self::Output, Self::Error> {
+        panic!("STUB: not implemented");
     }
-  }
 }
-
 /// Recognizes an unsigned 1 byte integer.
 ///
 /// ```rust
@@ -113,11 +71,11 @@ where
 #[inline]
 pub fn be_u8<I, E: ParseError<I>>() -> impl Parser<I, Output = u8, Error = E>
 where
-  I: Input<Item = u8>,
+    I: Input<Item = u8>,
 {
-  be_uint(1)
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Recognizes a big endian unsigned 2 bytes integer.
 ///
 /// ```rust
@@ -134,11 +92,11 @@ where
 #[inline]
 pub fn be_u16<I, E: ParseError<I>>() -> impl Parser<I, Output = u16, Error = E>
 where
-  I: Input<Item = u8>,
+    I: Input<Item = u8>,
 {
-  be_uint(2)
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Recognizes a big endian unsigned 3 byte integer.
 ///
 /// ```rust
@@ -155,11 +113,11 @@ where
 #[inline]
 pub fn be_u24<I, E: ParseError<I>>() -> impl Parser<I, Output = u32, Error = E>
 where
-  I: Input<Item = u8>,
+    I: Input<Item = u8>,
 {
-  be_uint(3)
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Recognizes a big endian unsigned 4 bytes integer.
 ///
 /// ```rust
@@ -176,11 +134,11 @@ where
 #[inline]
 pub fn be_u32<I, E: ParseError<I>>() -> impl Parser<I, Output = u32, Error = E>
 where
-  I: Input<Item = u8>,
+    I: Input<Item = u8>,
 {
-  be_uint(4)
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Recognizes a big endian unsigned 8 bytes integer.
 ///
 /// ```rust
@@ -197,11 +155,11 @@ where
 #[inline]
 pub fn be_u64<I, E: ParseError<I>>() -> impl Parser<I, Output = u64, Error = E>
 where
-  I: Input<Item = u8>,
+    I: Input<Item = u8>,
 {
-  be_uint(8)
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Recognizes a big endian unsigned 16 bytes integer.
 ///
 /// ```rust
@@ -218,11 +176,11 @@ where
 #[inline]
 pub fn be_u128<I, E: ParseError<I>>() -> impl Parser<I, Output = u128, Error = E>
 where
-  I: Input<Item = u8>,
+    I: Input<Item = u8>,
 {
-  be_uint(16)
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Recognizes a signed 1 byte integer.
 ///
 /// *Streaming version*: Will return `Err(nom::Err::Incomplete(_))` if there is not enough data.
@@ -238,11 +196,11 @@ where
 #[inline]
 pub fn be_i8<I, E: ParseError<I>>() -> impl Parser<I, Output = i8, Error = E>
 where
-  I: Input<Item = u8>,
+    I: Input<Item = u8>,
 {
-  be_u8().map(|x| x as i8)
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Recognizes a big endian signed 2 bytes integer.
 ///
 /// ```rust
@@ -257,11 +215,11 @@ where
 #[inline]
 pub fn be_i16<I, E: ParseError<I>>() -> impl Parser<I, Output = i16, Error = E>
 where
-  I: Input<Item = u8>,
+    I: Input<Item = u8>,
 {
-  be_u16().map(|x| x as i16)
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Recognizes a big endian signed 3 bytes integer.
 ///
 /// ```rust
@@ -276,18 +234,11 @@ where
 #[inline]
 pub fn be_i24<I, E: ParseError<I>>() -> impl Parser<I, Output = i32, Error = E>
 where
-  I: Input<Item = u8>,
+    I: Input<Item = u8>,
 {
-  // Same as the unsigned version but we need to sign-extend manually here
-  be_u24().map(|x| {
-    if x & 0x80_00_00 != 0 {
-      (x | 0xff_00_00_00) as i32
-    } else {
-      x as i32
-    }
-  })
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Recognizes a big endian signed 4 bytes integer.
 ///
 /// ```rust
@@ -302,11 +253,11 @@ where
 #[inline]
 pub fn be_i32<I, E: ParseError<I>>() -> impl Parser<I, Output = i32, Error = E>
 where
-  I: Input<Item = u8>,
+    I: Input<Item = u8>,
 {
-  be_u32().map(|x| x as i32)
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Recognizes a big endian signed 8 bytes integer.
 ///
 /// ```rust
@@ -321,11 +272,11 @@ where
 #[inline]
 pub fn be_i64<I, E: ParseError<I>>() -> impl Parser<I, Output = i64, Error = E>
 where
-  I: Input<Item = u8>,
+    I: Input<Item = u8>,
 {
-  be_u64().map(|x| x as i64)
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Recognizes a big endian signed 16 bytes integer.
 ///
 /// ```rust
@@ -340,71 +291,47 @@ where
 #[inline]
 pub fn be_i128<I, E: ParseError<I>>() -> impl Parser<I, Output = i128, Error = E>
 where
-  I: Input<Item = u8>,
+    I: Input<Item = u8>,
 {
-  be_u128().map(|x| x as i128)
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// creates a little endian unsigned integer parser
 ///
 /// * `bound`: the number of bytes that will be read
 /// * `Uint`: the output type
 #[inline]
-fn le_uint<I, Uint, E: ParseError<I>>(bound: usize) -> impl Parser<I, Output = Uint, Error = E>
+fn le_uint<I, Uint, E: ParseError<I>>(
+    bound: usize,
+) -> impl Parser<I, Output = Uint, Error = E>
 where
-  I: Input<Item = u8>,
-  Uint: Default + Shl<u8, Output = Uint> + Add<Uint, Output = Uint> + From<u8>,
+    I: Input<Item = u8>,
+    Uint: Default + Shl<u8, Output = Uint> + Add<Uint, Output = Uint> + From<u8>,
 {
-  LeUint {
-    bound,
-    e: PhantomData,
-    u: PhantomData,
-  }
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Little endian unsigned integer parser
 struct LeUint<Uint, E> {
-  bound: usize,
-  e: PhantomData<E>,
-  u: PhantomData<Uint>,
+    bound: usize,
+    e: PhantomData<E>,
+    u: PhantomData<Uint>,
 }
-
 impl<I, Uint, E: ParseError<I>> Parser<I> for LeUint<Uint, E>
 where
-  I: Input<Item = u8>,
-  Uint: Default + Shl<u8, Output = Uint> + Add<Uint, Output = Uint> + From<u8>,
+    I: Input<Item = u8>,
+    Uint: Default + Shl<u8, Output = Uint> + Add<Uint, Output = Uint> + From<u8>,
 {
-  type Output = Uint;
-  type Error = E;
-
-  #[inline(always)]
-  fn process<OM: crate::OutputMode>(
-    &mut self,
-    input: I,
-  ) -> crate::PResult<OM, I, Self::Output, Self::Error> {
-    if input.input_len() < self.bound {
-      if OM::Incomplete::is_streaming() {
-        Err(Err::Incomplete(Needed::new(self.bound - input.input_len())))
-      } else {
-        Err(Err::Error(OM::Error::bind(|| {
-          make_error(input, ErrorKind::Eof)
-        })))
-      }
-    } else {
-      let res = OM::Output::bind(|| {
-        let mut res = Uint::default();
-        for (index, byte) in input.iter_elements().take(self.bound).enumerate() {
-          res = res + (Uint::from(byte) << (8 * index as u8));
-        }
-
-        res
-      });
-
-      Ok((input.take_from(self.bound), res))
+    type Output = Uint;
+    type Error = E;
+    #[inline(always)]
+    fn process<OM: crate::OutputMode>(
+        &mut self,
+        input: I,
+    ) -> crate::PResult<OM, I, Self::Output, Self::Error> {
+        panic!("STUB: not implemented");
     }
-  }
 }
-
 /// Recognizes an unsigned 1 byte integer.
 ///
 /// ```rust
@@ -419,11 +346,11 @@ where
 #[inline]
 pub fn le_u8<I, E: ParseError<I>>() -> impl Parser<I, Output = u8, Error = E>
 where
-  I: Input<Item = u8>,
+    I: Input<Item = u8>,
 {
-  le_uint(1)
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Recognizes a little endian unsigned 2 bytes integer.
 ///
 ///
@@ -441,11 +368,11 @@ where
 #[inline]
 pub fn le_u16<I, E: ParseError<I>>() -> impl Parser<I, Output = u16, Error = E>
 where
-  I: Input<Item = u8>,
+    I: Input<Item = u8>,
 {
-  le_uint(2)
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Recognizes a little endian unsigned 3 bytes integer.
 ///
 /// ```rust
@@ -462,11 +389,11 @@ where
 #[inline]
 pub fn le_u24<I, E: ParseError<I>>() -> impl Parser<I, Output = u32, Error = E>
 where
-  I: Input<Item = u8>,
+    I: Input<Item = u8>,
 {
-  le_uint(3)
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Recognizes a little endian unsigned 4 bytes integer.
 ///
 /// ```rust
@@ -483,11 +410,11 @@ where
 #[inline]
 pub fn le_u32<I, E: ParseError<I>>() -> impl Parser<I, Output = u32, Error = E>
 where
-  I: Input<Item = u8>,
+    I: Input<Item = u8>,
 {
-  le_uint(4)
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Recognizes a little endian unsigned 8 bytes integer.
 ///
 /// ```rust
@@ -504,11 +431,11 @@ where
 #[inline]
 pub fn le_u64<I, E: ParseError<I>>() -> impl Parser<I, Output = u64, Error = E>
 where
-  I: Input<Item = u8>,
+    I: Input<Item = u8>,
 {
-  le_uint(8)
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Recognizes a little endian unsigned 16 bytes integer.
 ///
 /// ```rust
@@ -525,11 +452,11 @@ where
 #[inline]
 pub fn le_u128<I, E: ParseError<I>>() -> impl Parser<I, Output = u128, Error = E>
 where
-  I: Input<Item = u8>,
+    I: Input<Item = u8>,
 {
-  le_uint(16)
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Recognizes a signed 1 byte integer.
 ///
 /// ```rust
@@ -544,11 +471,11 @@ where
 #[inline]
 pub fn le_i8<I, E: ParseError<I>>() -> impl Parser<I, Output = i8, Error = E>
 where
-  I: Input<Item = u8>,
+    I: Input<Item = u8>,
 {
-  le_u8().map(|x| x as i8)
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Recognizes a little endian signed 2 bytes integer.
 ///
 /// ```rust
@@ -565,11 +492,11 @@ where
 #[inline]
 pub fn le_i16<I, E: ParseError<I>>() -> impl Parser<I, Output = i16, Error = E>
 where
-  I: Input<Item = u8>,
+    I: Input<Item = u8>,
 {
-  le_u16().map(|x| x as i16)
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Recognizes a little endian signed 3 bytes integer.
 ///
 /// ```rust
@@ -586,18 +513,11 @@ where
 #[inline]
 pub fn le_i24<I, E: ParseError<I>>() -> impl Parser<I, Output = i32, Error = E>
 where
-  I: Input<Item = u8>,
+    I: Input<Item = u8>,
 {
-  // Same as the unsigned version but we need to sign-extend manually here
-  le_u24().map(|x| {
-    if x & 0x80_00_00 != 0 {
-      (x | 0xff_00_00_00) as i32
-    } else {
-      x as i32
-    }
-  })
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Recognizes a little endian signed 4 bytes integer.
 ///
 /// ```rust
@@ -614,11 +534,11 @@ where
 #[inline]
 pub fn le_i32<I, E: ParseError<I>>() -> impl Parser<I, Output = i32, Error = E>
 where
-  I: Input<Item = u8>,
+    I: Input<Item = u8>,
 {
-  le_u32().map(|x| x as i32)
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Recognizes a little endian signed 8 bytes integer.
 ///
 /// ```rust
@@ -635,11 +555,11 @@ where
 #[inline]
 pub fn le_i64<I, E: ParseError<I>>() -> impl Parser<I, Output = i64, Error = E>
 where
-  I: Input<Item = u8>,
+    I: Input<Item = u8>,
 {
-  le_u64().map(|x| x as i64)
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Recognizes a little endian signed 16 bytes integer.
 ///
 /// ```rust
@@ -656,11 +576,11 @@ where
 #[inline]
 pub fn le_i128<I, E: ParseError<I>>() -> impl Parser<I, Output = i128, Error = E>
 where
-  I: Input<Item = u8>,
+    I: Input<Item = u8>,
 {
-  le_u128().map(|x| x as i128)
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Recognizes an unsigned 1 byte integer
 ///
 /// Note that endianness does not apply to 1 byte numbers.
@@ -679,11 +599,11 @@ where
 #[inline]
 pub fn u8<I, E: ParseError<I>>() -> impl Parser<I, Output = u8, Error = E>
 where
-  I: Input<Item = u8>,
+    I: Input<Item = u8>,
 {
-  be_u8()
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Recognizes an unsigned 2 bytes integer
 ///
 /// If the parameter is `nom::number::Endianness::Big`, parse a big endian u16 integer,
@@ -710,21 +630,14 @@ where
 /// ```
 #[inline]
 pub fn u16<I, E: ParseError<I>>(
-  endian: crate::number::Endianness,
+    endian: crate::number::Endianness,
 ) -> impl Parser<I, Output = u16, Error = E>
 where
-  I: Input<Item = u8>,
+    I: Input<Item = u8>,
 {
-  match endian {
-    crate::number::Endianness::Big => Either::Left(be_u16()),
-    crate::number::Endianness::Little => Either::Right(le_u16()),
-    #[cfg(target_endian = "big")]
-    crate::number::Endianness::Native => Either::Left(be_u16()),
-    #[cfg(target_endian = "little")]
-    crate::number::Endianness::Native => Either::Right(le_u16()),
-  }
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Recognizes an unsigned 3 byte integer
 ///
 /// If the parameter is `nom::number::Endianness::Big`, parse a big endian u24 integer,
@@ -750,21 +663,14 @@ where
 /// ```
 #[inline]
 pub fn u24<I, E: ParseError<I>>(
-  endian: crate::number::Endianness,
+    endian: crate::number::Endianness,
 ) -> impl Parser<I, Output = u32, Error = E>
 where
-  I: Input<Item = u8>,
+    I: Input<Item = u8>,
 {
-  match endian {
-    crate::number::Endianness::Big => Either::Left(be_u24()),
-    crate::number::Endianness::Little => Either::Right(le_u24()),
-    #[cfg(target_endian = "big")]
-    crate::number::Endianness::Native => Either::Left(be_u24()),
-    #[cfg(target_endian = "little")]
-    crate::number::Endianness::Native => Either::Right(le_u24()),
-  }
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Recognizes an unsigned 4 byte integer
 ///
 /// If the parameter is `nom::number::Endianness::Big`, parse a big endian u32 integer,
@@ -790,21 +696,14 @@ where
 /// ```
 #[inline]
 pub fn u32<I, E: ParseError<I>>(
-  endian: crate::number::Endianness,
+    endian: crate::number::Endianness,
 ) -> impl Parser<I, Output = u32, Error = E>
 where
-  I: Input<Item = u8>,
+    I: Input<Item = u8>,
 {
-  match endian {
-    crate::number::Endianness::Big => Either::Left(be_u32()),
-    crate::number::Endianness::Little => Either::Right(le_u32()),
-    #[cfg(target_endian = "big")]
-    crate::number::Endianness::Native => Either::Left(be_u32()),
-    #[cfg(target_endian = "little")]
-    crate::number::Endianness::Native => Either::Right(le_u32()),
-  }
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Recognizes an unsigned 8 byte integer
 ///
 /// If the parameter is `nom::number::Endianness::Big`, parse a big endian u64 integer,
@@ -830,21 +729,14 @@ where
 /// ```
 #[inline]
 pub fn u64<I, E: ParseError<I>>(
-  endian: crate::number::Endianness,
+    endian: crate::number::Endianness,
 ) -> impl Parser<I, Output = u64, Error = E>
 where
-  I: Input<Item = u8>,
+    I: Input<Item = u8>,
 {
-  match endian {
-    crate::number::Endianness::Big => Either::Left(be_u64()),
-    crate::number::Endianness::Little => Either::Right(le_u64()),
-    #[cfg(target_endian = "big")]
-    crate::number::Endianness::Native => Either::Left(be_u64()),
-    #[cfg(target_endian = "little")]
-    crate::number::Endianness::Native => Either::Right(le_u64()),
-  }
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Recognizes an unsigned 16 byte integer
 ///
 /// If the parameter is `nom::number::Endianness::Big`, parse a big endian u128 integer,
@@ -870,21 +762,14 @@ where
 /// ```
 #[inline]
 pub fn u128<I, E: ParseError<I>>(
-  endian: crate::number::Endianness,
+    endian: crate::number::Endianness,
 ) -> impl Parser<I, Output = u128, Error = E>
 where
-  I: Input<Item = u8>,
+    I: Input<Item = u8>,
 {
-  match endian {
-    crate::number::Endianness::Big => Either::Left(be_u128()),
-    crate::number::Endianness::Little => Either::Right(le_u128()),
-    #[cfg(target_endian = "big")]
-    crate::number::Endianness::Native => Either::Left(be_u128()),
-    #[cfg(target_endian = "little")]
-    crate::number::Endianness::Native => Either::Right(le_u128()),
-  }
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Recognizes a signed 1 byte integer
 ///
 /// Note that endianness does not apply to 1 byte numbers.
@@ -904,11 +789,11 @@ where
 #[inline]
 pub fn i8<I, E: ParseError<I>>() -> impl Parser<I, Output = i8, Error = E>
 where
-  I: Input<Item = u8>,
+    I: Input<Item = u8>,
 {
-  u8().map(|x| x as i8)
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Recognizes a signed 2 byte integer
 ///
 /// If the parameter is `nom::number::Endianness::Big`, parse a big endian i16 integer,
@@ -935,21 +820,14 @@ where
 /// ```
 #[inline]
 pub fn i16<I, E: ParseError<I>>(
-  endian: crate::number::Endianness,
+    endian: crate::number::Endianness,
 ) -> impl Parser<I, Output = i16, Error = E>
 where
-  I: Input<Item = u8>,
+    I: Input<Item = u8>,
 {
-  match endian {
-    crate::number::Endianness::Big => Either::Left(be_i16()),
-    crate::number::Endianness::Little => Either::Right(le_i16()),
-    #[cfg(target_endian = "big")]
-    crate::number::Endianness::Native => Either::Left(be_i16()),
-    #[cfg(target_endian = "little")]
-    crate::number::Endianness::Native => Either::Right(le_i16()),
-  }
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Recognizes a signed 3 byte integer
 ///
 /// If the parameter is `nom::number::Endianness::Big`, parse a big endian i24 integer,
@@ -976,21 +854,14 @@ where
 /// ```
 #[inline]
 pub fn i24<I, E: ParseError<I>>(
-  endian: crate::number::Endianness,
+    endian: crate::number::Endianness,
 ) -> impl Parser<I, Output = i32, Error = E>
 where
-  I: Input<Item = u8>,
+    I: Input<Item = u8>,
 {
-  match endian {
-    crate::number::Endianness::Big => Either::Left(be_i24()),
-    crate::number::Endianness::Little => Either::Right(le_i24()),
-    #[cfg(target_endian = "big")]
-    crate::number::Endianness::Native => Either::Left(be_i24()),
-    #[cfg(target_endian = "little")]
-    crate::number::Endianness::Native => Either::Right(le_i24()),
-  }
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Recognizes a signed 4 byte integer
 ///
 /// If the parameter is `nom::number::Endianness::Big`, parse a big endian i32 integer,
@@ -1017,21 +888,14 @@ where
 /// ```
 #[inline]
 pub fn i32<I, E: ParseError<I>>(
-  endian: crate::number::Endianness,
+    endian: crate::number::Endianness,
 ) -> impl Parser<I, Output = i32, Error = E>
 where
-  I: Input<Item = u8>,
+    I: Input<Item = u8>,
 {
-  match endian {
-    crate::number::Endianness::Big => Either::Left(be_i32()),
-    crate::number::Endianness::Little => Either::Right(le_i32()),
-    #[cfg(target_endian = "big")]
-    crate::number::Endianness::Native => Either::Left(be_i32()),
-    #[cfg(target_endian = "little")]
-    crate::number::Endianness::Native => Either::Right(le_i32()),
-  }
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Recognizes a signed 8 byte integer
 ///
 /// If the parameter is `nom::number::Endianness::Big`, parse a big endian i64 integer,
@@ -1058,21 +922,14 @@ where
 /// ```
 #[inline]
 pub fn i64<I, E: ParseError<I>>(
-  endian: crate::number::Endianness,
+    endian: crate::number::Endianness,
 ) -> impl Parser<I, Output = i64, Error = E>
 where
-  I: Input<Item = u8>,
+    I: Input<Item = u8>,
 {
-  match endian {
-    crate::number::Endianness::Big => Either::Left(be_i64()),
-    crate::number::Endianness::Little => Either::Right(le_i64()),
-    #[cfg(target_endian = "big")]
-    crate::number::Endianness::Native => Either::Left(be_i64()),
-    #[cfg(target_endian = "little")]
-    crate::number::Endianness::Native => Either::Right(le_i64()),
-  }
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Recognizes a signed 16 byte integer
 ///
 /// If the parameter is `nom::number::Endianness::Big`, parse a big endian i128 integer,
@@ -1099,21 +956,14 @@ where
 /// ```
 #[inline]
 pub fn i128<I, E: ParseError<I>>(
-  endian: crate::number::Endianness,
+    endian: crate::number::Endianness,
 ) -> impl Parser<I, Output = i128, Error = E>
 where
-  I: Input<Item = u8>,
+    I: Input<Item = u8>,
 {
-  match endian {
-    crate::number::Endianness::Big => Either::Left(be_i128()),
-    crate::number::Endianness::Little => Either::Right(le_i128()),
-    #[cfg(target_endian = "big")]
-    crate::number::Endianness::Native => Either::Left(be_i128()),
-    #[cfg(target_endian = "little")]
-    crate::number::Endianness::Native => Either::Right(le_i128()),
-  }
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Recognizes a big endian 4 bytes floating point number.
 ///
 /// *Streaming version*: Will return `Err(nom::Err::Incomplete(_))` if there is not enough data.
@@ -1131,11 +981,11 @@ where
 #[inline]
 pub fn be_f32<I, E: ParseError<I>>() -> impl Parser<I, Output = f32, Error = E>
 where
-  I: Input<Item = u8>,
+    I: Input<Item = u8>,
 {
-  be_u32().map(f32::from_bits)
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Recognizes a big endian 8 bytes floating point number.
 ///
 /// *Streaming version*: Will return `Err(nom::Err::Incomplete(_))` if there is not enough data.
@@ -1153,11 +1003,11 @@ where
 #[inline]
 pub fn be_f64<I, E: ParseError<I>>() -> impl Parser<I, Output = f64, Error = E>
 where
-  I: Input<Item = u8>,
+    I: Input<Item = u8>,
 {
-  be_u64().map(f64::from_bits)
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Recognizes a little endian 4 bytes floating point number.
 ///
 /// *Streaming version*: Will return `Err(nom::Err::Incomplete(_))` if there is not enough data.
@@ -1175,11 +1025,11 @@ where
 #[inline]
 pub fn le_f32<I, E: ParseError<I>>() -> impl Parser<I, Output = f32, Error = E>
 where
-  I: Input<Item = u8>,
+    I: Input<Item = u8>,
 {
-  le_u32().map(f32::from_bits)
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Recognizes a little endian 8 bytes floating point number.
 ///
 /// *Streaming version*: Will return `Err(nom::Err::Incomplete(_))` if there is not enough data.
@@ -1197,11 +1047,11 @@ where
 #[inline]
 pub fn le_f64<I, E: ParseError<I>>() -> impl Parser<I, Output = f64, Error = E>
 where
-  I: Input<Item = u8>,
+    I: Input<Item = u8>,
 {
-  le_u64().map(f64::from_bits)
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Recognizes a 4 byte floating point number
 ///
 /// If the parameter is `nom::number::Endianness::Big`, parse a big endian f32 float,
@@ -1228,21 +1078,14 @@ where
 /// ```
 #[inline]
 pub fn f32<I, E: ParseError<I>>(
-  endian: crate::number::Endianness,
+    endian: crate::number::Endianness,
 ) -> impl Parser<I, Output = f32, Error = E>
 where
-  I: Input<Item = u8>,
+    I: Input<Item = u8>,
 {
-  match endian {
-    crate::number::Endianness::Big => Either::Left(be_f32()),
-    crate::number::Endianness::Little => Either::Right(le_f32()),
-    #[cfg(target_endian = "big")]
-    crate::number::Endianness::Native => Either::Left(be_f32()),
-    #[cfg(target_endian = "little")]
-    crate::number::Endianness::Native => Either::Right(le_f32()),
-  }
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Recognizes an 8 byte floating point number
 ///
 /// If the parameter is `nom::number::Endianness::Big`, parse a big endian f64 float,
@@ -1269,21 +1112,14 @@ where
 /// ```
 #[inline]
 pub fn f64<I, E: ParseError<I>>(
-  endian: crate::number::Endianness,
+    endian: crate::number::Endianness,
 ) -> impl Parser<I, Output = f64, Error = E>
 where
-  I: Input<Item = u8>,
+    I: Input<Item = u8>,
 {
-  match endian {
-    crate::number::Endianness::Big => Either::Left(be_f64()),
-    crate::number::Endianness::Little => Either::Right(le_f64()),
-    #[cfg(target_endian = "big")]
-    crate::number::Endianness::Native => Either::Left(be_f64()),
-    #[cfg(target_endian = "little")]
-    crate::number::Endianness::Native => Either::Right(le_f64()),
-  }
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// Recognizes a floating point number in text format and returns the corresponding part of the input.
 ///
 /// *Streaming version*: Will return `Err(nom::Err::Incomplete(_))` if it reaches the end of input.
@@ -1302,181 +1138,108 @@ where
 /// assert_eq!(parser("abc"), Err(Err::Error(("abc", ErrorKind::Char))));
 /// ```
 #[rustfmt::skip]
-pub fn recognize_float<T, E:ParseError<T>>() -> impl Parser<T, Output=T,Error= E>
+pub fn recognize_float<T, E: ParseError<T>>() -> impl Parser<T, Output = T, Error = E>
 where
-  T: Clone + Offset,
-  T: Input,
-  <T as Input>::Item: AsChar,
+    T: Clone + Offset,
+    T: Input,
+    <T as Input>::Item: AsChar,
 {
-  recognize((
-      opt(alt((char('+'), char('-')))),
-      alt((
-        map((digit1(), opt(pair(char('.'), opt(digit1())))), |_| ()),
-        map((char('.'), digit1()), |_| ())
-      )),
-      opt((
-        alt((char('e'), char('E'))),
-        opt(alt((char('+'), char('-')))),
-        cut(digit1())
-      ))
-  ))
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// float number text parser that also recognizes "nan", "infinity" and "inf" (case insensitive)
-pub fn recognize_float_or_exceptions<T, E: ParseError<T>>() -> impl Parser<T, Output = T, Error = E>
+pub fn recognize_float_or_exceptions<T, E: ParseError<T>>() -> impl Parser<
+    T,
+    Output = T,
+    Error = E,
+>
 where
-  T: Clone + Offset,
-  T: Input + Compare<&'static str>,
-  <T as Input>::Item: AsChar,
+    T: Clone + Offset,
+    T: Input + Compare<&'static str>,
+    <T as Input>::Item: AsChar,
 {
-  alt((
-    recognize_float::<_, E>(),
-    |i: T| {
-      crate::bytes::streaming::tag_no_case::<_, _, E>("nan")(i.clone())
-        .map_err(|_| crate::Err::Error(E::from_error_kind(i, ErrorKind::Float)))
-    },
-    |i: T| {
-      crate::bytes::streaming::tag_no_case::<_, _, E>("infinity")(i.clone())
-        .map_err(|_| crate::Err::Error(E::from_error_kind(i, ErrorKind::Float)))
-    },
-    |i: T| {
-      crate::bytes::streaming::tag_no_case::<_, _, E>("inf")(i.clone())
-        .map_err(|_| crate::Err::Error(E::from_error_kind(i, ErrorKind::Float)))
-    },
-  ))
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// single precision floating point number parser from text
 pub fn float<T, E: ParseError<T>>() -> impl Parser<T, Output = f32, Error = E>
 where
-  T: Clone + Offset,
-  T: Input + crate::traits::ParseTo<f32> + Compare<&'static str>,
-  <T as Input>::Item: AsChar + Clone,
-  T: AsBytes,
-  T: for<'a> Compare<&'a [u8]>,
+    T: Clone + Offset,
+    T: Input + crate::traits::ParseTo<f32> + Compare<&'static str>,
+    <T as Input>::Item: AsChar + Clone,
+    T: AsBytes,
+    T: for<'a> Compare<&'a [u8]>,
 {
-  Float {
-    o: PhantomData,
-    e: PhantomData,
-  }
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// double precision floating point number parser from text
 pub fn double<T, E: ParseError<T>>() -> impl Parser<T, Output = f64, Error = E>
 where
-  T: Clone + Offset,
-  T: Input + crate::traits::ParseTo<f64> + Compare<&'static str>,
-  <T as Input>::Item: AsChar + Clone,
-  T: AsBytes,
-  T: for<'a> Compare<&'a [u8]>,
+    T: Clone + Offset,
+    T: Input + crate::traits::ParseTo<f64> + Compare<&'static str>,
+    <T as Input>::Item: AsChar + Clone,
+    T: AsBytes,
+    T: for<'a> Compare<&'a [u8]>,
 {
-  Float {
-    o: PhantomData,
-    e: PhantomData,
-  }
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)] loop {}
 }
-
 /// f64 parser from text
 struct Float<O, E> {
-  o: PhantomData<O>,
-  e: PhantomData<E>,
+    o: PhantomData<O>,
+    e: PhantomData<E>,
 }
-
 impl<I, O, E: ParseError<I>> Parser<I> for Float<O, E>
 where
-  I: Clone + Offset,
-  I: Input + crate::traits::ParseTo<O> + Compare<&'static str>,
-  <I as Input>::Item: AsChar + Clone,
-  I: AsBytes,
-  I: for<'a> Compare<&'a [u8]>,
+    I: Clone + Offset,
+    I: Input + crate::traits::ParseTo<O> + Compare<&'static str>,
+    <I as Input>::Item: AsChar + Clone,
+    I: AsBytes,
+    I: for<'a> Compare<&'a [u8]>,
 {
-  type Output = O;
-  type Error = E;
-
-  fn process<OM: crate::OutputMode>(
-    &mut self,
-    input: I,
-  ) -> crate::PResult<OM, I, Self::Output, Self::Error> {
-    let (i, s) =
-      recognize_float_or_exceptions().process::<OutputM<Emit, OM::Error, OM::Incomplete>>(input)?;
-
-    match s.parse_to() {
-      Some(f) => Ok((i, OM::Output::bind(|| f))),
-      None => Err(crate::Err::Error(OM::Error::bind(|| {
-        E::from_error_kind(i, crate::error::ErrorKind::Float)
-      }))),
+    type Output = O;
+    type Error = E;
+    fn process<OM: crate::OutputMode>(
+        &mut self,
+        input: I,
+    ) -> crate::PResult<OM, I, Self::Output, Self::Error> {
+        panic!("STUB: not implemented");
     }
-  }
 }
-
 #[cfg(test)]
 #[cfg(feature = "std")]
 mod tests {
-  use super::*;
-  use crate::error::ErrorKind;
-  use crate::internal::Err;
-
-  macro_rules! assert_parse(
-    ($left: expr, $right: expr) => {
-      let res: $crate::IResult<_, _, (_, ErrorKind)> = $left;
-      assert_eq!(res, $right);
-    };
-  );
-
-  #[test]
-  fn float_test() {
-    let mut test_cases = vec![
-      "+3.14",
-      "3.14",
-      "-3.14",
-      "0",
-      "0.0",
-      "1.",
-      ".789",
-      "-.5",
-      "1e7",
-      "-1E-7",
-      ".3e-2",
-      "1.e4",
-      "1.2e4",
-      "12.34",
-      "-1.234E-12",
-      "-1.234e-12",
-      "0.00000000000000000087",
-    ];
-
-    for test in test_cases.drain(..) {
-      let expected32 = str::parse::<f32>(test).unwrap();
-      let expected64 = str::parse::<f64>(test).unwrap();
-
-      println!("now parsing: {} -> {}", test, expected32);
-
-      assert_parse!(recognize_float().parse_complete(test), Ok(("", test)));
-
-      /*assert_parse!(float(test.as_bytes()), Ok((&b""[..], expected32)));
-      assert_parse!(float(test), Ok(("", expected32)));
-      */
-
-      assert_parse!(
-        double().parse_complete(test.as_bytes()),
-        Ok((&b""[..], expected64))
-      );
-      assert_parse!(double().parse_complete(test), Ok(("", expected64)));
+    use super::*;
+    use crate::error::ErrorKind;
+    use crate::internal::Err;
+    macro_rules! assert_parse {
+        ($left:expr, $right:expr) => {
+            let res : $crate::IResult < _, _, (_, ErrorKind) > = $left; assert_eq!(res,
+            $right);
+        };
     }
-
-    let remaining_exponent = "-1.234E-";
-    assert_parse!(
-      recognize_float().parse_complete(remaining_exponent),
-      Err(Err::Failure(("", ErrorKind::Digit)))
-    );
-
-    /*let (_i, nan) = float::<_, ()>("NaN").unwrap();
-    assert!(nan.is_nan());
-
-    let (_i, inf) = float::<_, ()>("inf").unwrap();
-    assert!(inf.is_infinite());
-    let (i, inf) = float::<_, ()>("infinity").unwrap();
-    assert!(inf.is_infinite());
-    assert!(i.is_empty());*/
-  }
+    #[test]
+    fn float_test() {
+        let mut test_cases = vec![
+            "+3.14", "3.14", "-3.14", "0", "0.0", "1.", ".789", "-.5", "1e7", "-1E-7",
+            ".3e-2", "1.e4", "1.2e4", "12.34", "-1.234E-12", "-1.234e-12",
+            "0.00000000000000000087",
+        ];
+        for test in test_cases.drain(..) {
+            let expected32 = str::parse::<f32>(test).unwrap();
+            let expected64 = str::parse::<f64>(test).unwrap();
+            println!("now parsing: {} -> {}", test, expected32);
+            assert_parse!(recognize_float().parse_complete(test), Ok(("", test)));
+            assert_parse!(
+                double().parse_complete(test.as_bytes()), Ok((& b""[..], expected64))
+            );
+            assert_parse!(double().parse_complete(test), Ok(("", expected64)));
+        }
+        let remaining_exponent = "-1.234E-";
+        assert_parse!(
+            recognize_float().parse_complete(remaining_exponent), Err(Err::Failure(("",
+            ErrorKind::Digit)))
+        );
+    }
 }

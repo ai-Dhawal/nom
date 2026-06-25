@@ -1,7 +1,6 @@
 //! Character specific parsers and combinators, streaming version
 //!
 //! Functions recognizing specific characters
-
 use crate::branch::alt;
 use crate::combinator::opt;
 use crate::error::ErrorKind;
@@ -13,7 +12,6 @@ use crate::Emit;
 use crate::OutputM;
 use crate::Parser;
 use crate::Streaming;
-
 /// Recognizes one character.
 ///
 /// *Streaming version*: Will return `Err(nom::Err::Incomplete(_))` if there's not enough input data.
@@ -31,13 +29,13 @@ use crate::Streaming;
 /// ```
 pub fn char<I, Error: ParseError<I>>(c: char) -> impl FnMut(I) -> IResult<I, char, Error>
 where
-  I: Input,
-  <I as Input>::Item: AsChar,
+    I: Input,
+    <I as Input>::Item: AsChar,
 {
-  let mut parser = super::char(c);
-  move |i: I| parser.process::<OutputM<Emit, Emit, Streaming>>(i)
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)]
+    |_0: I| -> IResult<I, char, Error> { panic!("STUB: not implemented") }
 }
-
 /// Recognizes one character and checks that it satisfies a predicate
 ///
 /// *Streaming version*: Will return `Err(nom::Err::Incomplete(_))` if there's not enough input data.
@@ -53,16 +51,18 @@ where
 /// assert_eq!(parser("cd"), Err(Err::Error(Error::new("cd", ErrorKind::Satisfy))));
 /// assert_eq!(parser(""), Err(Err::Incomplete(Needed::Unknown)));
 /// ```
-pub fn satisfy<F, I, Error: ParseError<I>>(cond: F) -> impl FnMut(I) -> IResult<I, char, Error>
+pub fn satisfy<F, I, Error: ParseError<I>>(
+    cond: F,
+) -> impl FnMut(I) -> IResult<I, char, Error>
 where
-  I: Input,
-  <I as Input>::Item: AsChar,
-  F: Fn(char) -> bool,
+    I: Input,
+    <I as Input>::Item: AsChar,
+    F: Fn(char) -> bool,
 {
-  let mut parser = super::satisfy(cond);
-  move |i: I| parser.process::<OutputM<Emit, Emit, Streaming>>(i)
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)]
+    |_0: I| -> IResult<I, char, Error> { panic!("STUB: not implemented") }
 }
-
 /// Recognizes one of the provided characters.
 ///
 /// *Streaming version*: Will return `Err(nom::Err::Incomplete(_))` if there's not enough input data.
@@ -75,16 +75,18 @@ where
 /// assert_eq!(one_of::<_, _, (_, ErrorKind)>("a")("bc"), Err(Err::Error(("bc", ErrorKind::OneOf))));
 /// assert_eq!(one_of::<_, _, (_, ErrorKind)>("a")(""), Err(Err::Incomplete(Needed::Unknown)));
 /// ```
-pub fn one_of<I, T, Error: ParseError<I>>(list: T) -> impl FnMut(I) -> IResult<I, char, Error>
+pub fn one_of<I, T, Error: ParseError<I>>(
+    list: T,
+) -> impl FnMut(I) -> IResult<I, char, Error>
 where
-  I: Input,
-  <I as Input>::Item: AsChar,
-  T: FindToken<char>,
+    I: Input,
+    <I as Input>::Item: AsChar,
+    T: FindToken<char>,
 {
-  let mut parser = super::one_of(list);
-  move |i: I| parser.process::<OutputM<Emit, Emit, Streaming>>(i)
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)]
+    |_0: I| -> IResult<I, char, Error> { panic!("STUB: not implemented") }
 }
-
 /// Recognizes a character that is not in the provided characters.
 ///
 /// *Streaming version*: Will return `Err(nom::Err::Incomplete(_))` if there's not enough input data.
@@ -97,16 +99,18 @@ where
 /// assert_eq!(none_of::<_, _, (_, ErrorKind)>("ab")("a"), Err(Err::Error(("a", ErrorKind::NoneOf))));
 /// assert_eq!(none_of::<_, _, (_, ErrorKind)>("a")(""), Err(Err::Incomplete(Needed::Unknown)));
 /// ```
-pub fn none_of<I, T, Error: ParseError<I>>(list: T) -> impl FnMut(I) -> IResult<I, char, Error>
+pub fn none_of<I, T, Error: ParseError<I>>(
+    list: T,
+) -> impl FnMut(I) -> IResult<I, char, Error>
 where
-  I: Input,
-  <I as Input>::Item: AsChar,
-  T: FindToken<char>,
+    I: Input,
+    <I as Input>::Item: AsChar,
+    T: FindToken<char>,
 {
-  let mut parser = super::none_of(list);
-  move |i: I| parser.process::<OutputM<Emit, Emit, Streaming>>(i)
+    panic!("STUB: not implemented");
+    #[allow(unreachable_code)]
+    |_0: I| -> IResult<I, char, Error> { panic!("STUB: not implemented") }
 }
-
 /// Recognizes the string "\r\n".
 ///
 /// *Streaming version*: Will return `Err(nom::Err::Incomplete(_))` if there's not enough input data.
@@ -121,20 +125,11 @@ where
 /// ```
 pub fn crlf<T, E: ParseError<T>>(input: T) -> IResult<T, T, E>
 where
-  T: Input,
-  T: Compare<&'static str>,
+    T: Input,
+    T: Compare<&'static str>,
 {
-  match input.compare("\r\n") {
-    //FIXME: is this the right index?
-    CompareResult::Ok => Ok(input.take_split(2)),
-    CompareResult::Incomplete => Err(Err::Incomplete(Needed::new(2))),
-    CompareResult::Error => {
-      let e: ErrorKind = ErrorKind::CrLf;
-      Err(Err::Error(E::from_error_kind(input, e)))
-    }
-  }
+    panic!("STUB: not implemented");
 }
-
 /// Recognizes a string of any char except '\r\n' or '\n'.
 ///
 /// *Streaming version*: Will return `Err(nom::Err::Incomplete(_))` if there's not enough input data.
@@ -151,37 +146,12 @@ where
 /// ```
 pub fn not_line_ending<T, E: ParseError<T>>(input: T) -> IResult<T, T, E>
 where
-  T: Input,
-  T: Compare<&'static str>,
-  <T as Input>::Item: AsChar,
+    T: Input,
+    T: Compare<&'static str>,
+    <T as Input>::Item: AsChar,
 {
-  match input.position(|item| {
-    let c = item.as_char();
-    c == '\r' || c == '\n'
-  }) {
-    None => Err(Err::Incomplete(Needed::Unknown)),
-    Some(index) => {
-      let mut it = input.take_from(index).iter_elements();
-      let nth = it.next().unwrap().as_char();
-      if nth == '\r' {
-        let sliced = input.take_from(index);
-        let comp = sliced.compare("\r\n");
-        match comp {
-          //FIXME: calculate the right index
-          CompareResult::Incomplete => Err(Err::Incomplete(Needed::Unknown)),
-          CompareResult::Error => {
-            let e: ErrorKind = ErrorKind::Tag;
-            Err(Err::Error(E::from_error_kind(input, e)))
-          }
-          CompareResult::Ok => Ok(input.take_split(index)),
-        }
-      } else {
-        Ok(input.take_split(index))
-      }
-    }
-  }
+    panic!("STUB: not implemented");
 }
-
 /// Recognizes an end of line (both '\n' and '\r\n').
 ///
 /// *Streaming version*: Will return `Err(nom::Err::Incomplete(_))` if there's not enough input data.
@@ -196,23 +166,11 @@ where
 /// ```
 pub fn line_ending<T, E: ParseError<T>>(input: T) -> IResult<T, T, E>
 where
-  T: Input,
-  T: Compare<&'static str>,
+    T: Input,
+    T: Compare<&'static str>,
 {
-  match input.compare("\n") {
-    CompareResult::Ok => Ok(input.take_split(1)),
-    CompareResult::Incomplete => Err(Err::Incomplete(Needed::new(1))),
-    CompareResult::Error => {
-      match input.compare("\r\n") {
-        //FIXME: is this the right index?
-        CompareResult::Ok => Ok(input.take_split(2)),
-        CompareResult::Incomplete => Err(Err::Incomplete(Needed::new(2))),
-        CompareResult::Error => Err(Err::Error(E::from_error_kind(input, ErrorKind::CrLf))),
-      }
-    }
-  }
+    panic!("STUB: not implemented");
 }
-
 /// Matches a newline character '\\n'.
 ///
 /// *Streaming version*: Will return `Err(nom::Err::Incomplete(_))` if there's not enough input data.
@@ -227,12 +185,11 @@ where
 /// ```
 pub fn newline<I, Error: ParseError<I>>(input: I) -> IResult<I, char, Error>
 where
-  I: Input,
-  <I as Input>::Item: AsChar,
+    I: Input,
+    <I as Input>::Item: AsChar,
 {
-  char('\n')(input)
+    panic!("STUB: not implemented");
 }
-
 /// Matches a tab character '\t'.
 ///
 /// *Streaming version*: Will return `Err(nom::Err::Incomplete(_))` if there's not enough input data.
@@ -247,12 +204,11 @@ where
 /// ```
 pub fn tab<I, Error: ParseError<I>>(input: I) -> IResult<I, char, Error>
 where
-  I: Input,
-  <I as Input>::Item: AsChar,
+    I: Input,
+    <I as Input>::Item: AsChar,
 {
-  char('\t')(input)
+    panic!("STUB: not implemented");
 }
-
 /// Matches one element as a character.
 ///
 /// *Streaming version*: Will return `Err(nom::Err::Incomplete(_))` if there's not enough input data.
@@ -265,16 +221,11 @@ where
 /// ```
 pub fn anychar<T, E: ParseError<T>>(input: T) -> IResult<T, char, E>
 where
-  T: Input,
-  <T as Input>::Item: AsChar,
+    T: Input,
+    <T as Input>::Item: AsChar,
 {
-  let mut it = input.iter_elements();
-  match it.next() {
-    None => Err(Err::Incomplete(Needed::new(1))),
-    Some(c) => Ok((input.take_from(c.len()), c.as_char())),
-  }
+    panic!("STUB: not implemented");
 }
-
 /// Recognizes zero or more lowercase and uppercase ASCII alphabetic characters: a-z, A-Z
 ///
 /// *Streaming version*: Will return `Err(nom::Err::Incomplete(_))` if there's not enough input data,
@@ -290,12 +241,11 @@ where
 /// ```
 pub fn alpha0<T, E: ParseError<T>>(input: T) -> IResult<T, T, E>
 where
-  T: Input,
-  <T as Input>::Item: AsChar,
+    T: Input,
+    <T as Input>::Item: AsChar,
 {
-  input.split_at_position(|item| !item.is_alpha())
+    panic!("STUB: not implemented");
 }
-
 /// Recognizes one or more lowercase and uppercase ASCII alphabetic characters: a-z, A-Z
 ///
 /// *Streaming version*: Will return `Err(nom::Err::Incomplete(_))` if there's not enough input data,
@@ -311,12 +261,11 @@ where
 /// ```
 pub fn alpha1<T, E: ParseError<T>>(input: T) -> IResult<T, T, E>
 where
-  T: Input,
-  <T as Input>::Item: AsChar,
+    T: Input,
+    <T as Input>::Item: AsChar,
 {
-  input.split_at_position1(|item| !item.is_alpha(), ErrorKind::Alpha)
+    panic!("STUB: not implemented");
 }
-
 /// Recognizes zero or more ASCII numerical characters: 0-9
 ///
 /// *Streaming version*: Will return `Err(nom::Err::Incomplete(_))` if there's not enough input data,
@@ -332,12 +281,11 @@ where
 /// ```
 pub fn digit0<T, E: ParseError<T>>(input: T) -> IResult<T, T, E>
 where
-  T: Input,
-  <T as Input>::Item: AsChar,
+    T: Input,
+    <T as Input>::Item: AsChar,
 {
-  input.split_at_position(|item| !item.is_dec_digit())
+    panic!("STUB: not implemented");
 }
-
 /// Recognizes one or more ASCII numerical characters: 0-9
 ///
 /// *Streaming version*: Will return `Err(nom::Err::Incomplete(_))` if there's not enough input data,
@@ -353,12 +301,11 @@ where
 /// ```
 pub fn digit1<T, E: ParseError<T>>(input: T) -> IResult<T, T, E>
 where
-  T: Input,
-  <T as Input>::Item: AsChar,
+    T: Input,
+    <T as Input>::Item: AsChar,
 {
-  input.split_at_position1(|item| !item.is_dec_digit(), ErrorKind::Digit)
+    panic!("STUB: not implemented");
 }
-
 /// Recognizes zero or more ASCII hexadecimal numerical characters: 0-9, A-F, a-f
 ///
 /// *Streaming version*: Will return `Err(nom::Err::Incomplete(_))` if there's not enough input data,
@@ -374,12 +321,11 @@ where
 /// ```
 pub fn hex_digit0<T, E: ParseError<T>>(input: T) -> IResult<T, T, E>
 where
-  T: Input,
-  <T as Input>::Item: AsChar,
+    T: Input,
+    <T as Input>::Item: AsChar,
 {
-  input.split_at_position(|item| !item.is_hex_digit())
+    panic!("STUB: not implemented");
 }
-
 /// Recognizes one or more ASCII hexadecimal numerical characters: 0-9, A-F, a-f
 ///
 /// *Streaming version*: Will return `Err(nom::Err::Incomplete(_))` if there's not enough input data,
@@ -395,12 +341,11 @@ where
 /// ```
 pub fn hex_digit1<T, E: ParseError<T>>(input: T) -> IResult<T, T, E>
 where
-  T: Input,
-  <T as Input>::Item: AsChar,
+    T: Input,
+    <T as Input>::Item: AsChar,
 {
-  input.split_at_position1(|item| !item.is_hex_digit(), ErrorKind::HexDigit)
+    panic!("STUB: not implemented");
 }
-
 /// Recognizes zero or more octal characters: 0-7
 ///
 /// *Streaming version*: Will return `Err(nom::Err::Incomplete(_))` if there's not enough input data,
@@ -416,12 +361,11 @@ where
 /// ```
 pub fn oct_digit0<T, E: ParseError<T>>(input: T) -> IResult<T, T, E>
 where
-  T: Input,
-  <T as Input>::Item: AsChar,
+    T: Input,
+    <T as Input>::Item: AsChar,
 {
-  input.split_at_position(|item| !item.is_oct_digit())
+    panic!("STUB: not implemented");
 }
-
 /// Recognizes one or more octal characters: 0-7
 ///
 /// *Streaming version*: Will return `Err(nom::Err::Incomplete(_))` if there's not enough input data,
@@ -437,12 +381,11 @@ where
 /// ```
 pub fn oct_digit1<T, E: ParseError<T>>(input: T) -> IResult<T, T, E>
 where
-  T: Input,
-  <T as Input>::Item: AsChar,
+    T: Input,
+    <T as Input>::Item: AsChar,
 {
-  input.split_at_position1(|item| !item.is_oct_digit(), ErrorKind::OctDigit)
+    panic!("STUB: not implemented");
 }
-
 /// Recognizes zero or more binary characters: 0-1
 ///
 /// *Streaming version*: Will return `Err(nom::Err::Incomplete(_))` if there's not enough input data,
@@ -458,12 +401,11 @@ where
 /// ```
 pub fn bin_digit0<T, E: ParseError<T>>(input: T) -> IResult<T, T, E>
 where
-  T: Input,
-  <T as Input>::Item: AsChar,
+    T: Input,
+    <T as Input>::Item: AsChar,
 {
-  input.split_at_position(|item| !item.is_bin_digit())
+    panic!("STUB: not implemented");
 }
-
 /// Recognizes one or more binary characters: 0-1
 ///
 /// *Streaming version*: Will return `Err(nom::Err::Incomplete(_))` if there's not enough input data,
@@ -479,12 +421,11 @@ where
 /// ```
 pub fn bin_digit1<T, E: ParseError<T>>(input: T) -> IResult<T, T, E>
 where
-  T: Input,
-  <T as Input>::Item: AsChar,
+    T: Input,
+    <T as Input>::Item: AsChar,
 {
-  input.split_at_position1(|item| !item.is_bin_digit(), ErrorKind::BinDigit)
+    panic!("STUB: not implemented");
 }
-
 /// Recognizes zero or more ASCII numerical and alphabetic characters: 0-9, a-z, A-Z
 ///
 /// *Streaming version*: Will return `Err(nom::Err::Incomplete(_))` if there's not enough input data,
@@ -500,12 +441,11 @@ where
 /// ```
 pub fn alphanumeric0<T, E: ParseError<T>>(input: T) -> IResult<T, T, E>
 where
-  T: Input,
-  <T as Input>::Item: AsChar,
+    T: Input,
+    <T as Input>::Item: AsChar,
 {
-  input.split_at_position(|item| !item.is_alphanum())
+    panic!("STUB: not implemented");
 }
-
 /// Recognizes one or more ASCII numerical and alphabetic characters: 0-9, a-z, A-Z
 ///
 /// *Streaming version*: Will return `Err(nom::Err::Incomplete(_))` if there's not enough input data,
@@ -521,12 +461,11 @@ where
 /// ```
 pub fn alphanumeric1<T, E: ParseError<T>>(input: T) -> IResult<T, T, E>
 where
-  T: Input,
-  <T as Input>::Item: AsChar,
+    T: Input,
+    <T as Input>::Item: AsChar,
 {
-  input.split_at_position1(|item| !item.is_alphanum(), ErrorKind::AlphaNumeric)
+    panic!("STUB: not implemented");
 }
-
 /// Recognizes zero or more spaces and tabs.
 ///
 /// *Streaming version*: Will return `Err(nom::Err::Incomplete(_))` if there's not enough input data,
@@ -542,13 +481,10 @@ where
 /// ```
 pub fn space0<T, E: ParseError<T>>(input: T) -> IResult<T, T, E>
 where
-  T: Input,
-  <T as Input>::Item: AsChar,
+    T: Input,
+    <T as Input>::Item: AsChar,
 {
-  input.split_at_position(|item| {
-    let c = item.as_char();
-    !(c == ' ' || c == '\t')
-  })
+    panic!("STUB: not implemented");
 }
 /// Recognizes one or more spaces and tabs.
 ///
@@ -565,18 +501,11 @@ where
 /// ```
 pub fn space1<T, E: ParseError<T>>(input: T) -> IResult<T, T, E>
 where
-  T: Input,
-  <T as Input>::Item: AsChar,
+    T: Input,
+    <T as Input>::Item: AsChar,
 {
-  input.split_at_position1(
-    |item| {
-      let c = item.as_char();
-      !(c == ' ' || c == '\t')
-    },
-    ErrorKind::Space,
-  )
+    panic!("STUB: not implemented");
 }
-
 /// Recognizes zero or more spaces, tabs, carriage returns and line feeds.
 ///
 /// *Streaming version*: Will return `Err(nom::Err::Incomplete(_))` if there's not enough input data,
@@ -592,15 +521,11 @@ where
 /// ```
 pub fn multispace0<T, E: ParseError<T>>(input: T) -> IResult<T, T, E>
 where
-  T: Input,
-  <T as Input>::Item: AsChar,
+    T: Input,
+    <T as Input>::Item: AsChar,
 {
-  input.split_at_position(|item| {
-    let c = item.as_char();
-    !(c == ' ' || c == '\t' || c == '\r' || c == '\n')
-  })
+    panic!("STUB: not implemented");
 }
-
 /// Recognizes one or more spaces, tabs, carriage returns and line feeds.
 ///
 /// *Streaming version*: Will return `Err(nom::Err::Incomplete(_))` if there's not enough input data,
@@ -616,641 +541,459 @@ where
 /// ```
 pub fn multispace1<T, E: ParseError<T>>(input: T) -> IResult<T, T, E>
 where
-  T: Input,
-  <T as Input>::Item: AsChar,
+    T: Input,
+    <T as Input>::Item: AsChar,
 {
-  input.split_at_position1(
-    |item| {
-      let c = item.as_char();
-      !(c == ' ' || c == '\t' || c == '\r' || c == '\n')
-    },
-    ErrorKind::MultiSpace,
-  )
+    panic!("STUB: not implemented");
 }
-
 pub(crate) fn sign<T, E: ParseError<T>>(input: T) -> IResult<T, bool, E>
 where
-  T: Clone + Input,
-  T: for<'a> Compare<&'a [u8]>,
+    T: Clone + Input,
+    T: for<'a> Compare<&'a [u8]>,
 {
-  use crate::bytes::streaming::tag;
-  use crate::combinator::value;
-
-  let (i, opt_sign) = opt(alt((
-    value(false, tag(&b"-"[..])),
-    value(true, tag(&b"+"[..])),
-  )))
-  .parse(input)?;
-  let sign = opt_sign.unwrap_or(true);
-
-  Ok((i, sign))
+    panic!("STUB: not implemented");
 }
-
 #[doc(hidden)]
 macro_rules! ints {
     ($($t:tt)+) => {
-        $(
-        /// will parse a number in text form to a number
-        ///
-        /// *Complete version*: can parse until the end of input.
-        pub fn $t<T, E: ParseError<T>>(input: T) -> IResult<T, $t, E>
-            where
-            T: Input +  Clone,
-            <T as Input>::Item: AsChar,
-            T: for <'a> Compare<&'a[u8]>,
-            {
-              let (i, sign) = sign(input.clone())?;
-
-                if i.input_len() == 0 {
-                    return Err(Err::Incomplete(Needed::new(1)));
-                }
-
-                let mut value: $t = 0;
-                if sign {
-                    let mut pos = 0;
-                    for c in i.iter_elements() {
-                        match c.as_char().to_digit(10) {
-                            None => {
-                                if pos == 0 {
-                                    return Err(Err::Error(E::from_error_kind(input, ErrorKind::Digit)));
-                                } else {
-                                    return Ok((i.take_from(pos), value));
-                                }
-                            },
-                            Some(d) => match value.checked_mul(10).and_then(|v| v.checked_add(d as $t)) {
-                                None => return Err(Err::Error(E::from_error_kind(input, ErrorKind::Digit))),
-                                Some(v) => {
-                                  pos += c.len();
-                                  value = v;
-                                },
-                            }
-                        }
-                    }
-                } else {
-                    let mut pos = 0;
-                    for c in i.iter_elements() {
-                        match c.as_char().to_digit(10) {
-                            None => {
-                                if pos == 0 {
-                                    return Err(Err::Error(E::from_error_kind(input, ErrorKind::Digit)));
-                                } else {
-                                    return Ok((i.take_from(pos), value));
-                                }
-                            },
-                            Some(d) => match value.checked_mul(10).and_then(|v| v.checked_sub(d as $t)) {
-                                None => return Err(Err::Error(E::from_error_kind(input, ErrorKind::Digit))),
-                                Some(v) => {
-                                  pos += c.len();
-                                  value = v;
-                                },
-                            }
-                        }
-                    }
-                }
-
-                Err(Err::Incomplete(Needed::new(1)))
-            }
-        )+
-    }
+        $(#[doc = " will parse a number in text form to a number"] #[doc = ""] #[doc =
+        " *Complete version*: can parse until the end of input."] pub fn $t < T, E :
+        ParseError < T >> (input : T) -> IResult < T, $t, E > where T : Input + Clone, <
+        T as Input >::Item : AsChar, T : for <'a > Compare <&'a[u8] >, { let (i, sign) =
+        sign(input.clone()) ?; if i.input_len() == 0 { return
+        Err(Err::Incomplete(Needed::new(1))); } let mut value : $t = 0; if sign { let mut
+        pos = 0; for c in i.iter_elements() { match c.as_char().to_digit(10) { None => {
+        if pos == 0 { return Err(Err::Error(E::from_error_kind(input,
+        ErrorKind::Digit))); } else { return Ok((i.take_from(pos), value)); } }, Some(d)
+        => match value.checked_mul(10).and_then(| v | v.checked_add(d as $t)) { None =>
+        return Err(Err::Error(E::from_error_kind(input, ErrorKind::Digit))), Some(v) => {
+        pos += c.len(); value = v; }, } } } } else { let mut pos = 0; for c in i
+        .iter_elements() { match c.as_char().to_digit(10) { None => { if pos == 0 {
+        return Err(Err::Error(E::from_error_kind(input, ErrorKind::Digit))); } else {
+        return Ok((i.take_from(pos), value)); } }, Some(d) => match value.checked_mul(10)
+        .and_then(| v | v.checked_sub(d as $t)) { None => return
+        Err(Err::Error(E::from_error_kind(input, ErrorKind::Digit))), Some(v) => { pos +=
+        c.len(); value = v; }, } } } } Err(Err::Incomplete(Needed::new(1))) })+
+    };
 }
-
-ints! { i8 i16 i32 i64 i128 isize }
-
+ints! {
+    i8 i16 i32 i64 i128 isize
+}
 #[doc(hidden)]
 macro_rules! uints {
     ($($t:tt)+) => {
-        $(
-        /// will parse a number in text form to a number
-        ///
-        /// *Complete version*: can parse until the end of input.
-        pub fn $t<T, E: ParseError<T>>(input: T) -> IResult<T, $t, E>
-            where
-            T: Input ,
-            <T as Input>::Item: AsChar,
-            {
-                let i = input;
-
-                if i.input_len() == 0 {
-                    return Err(Err::Incomplete(Needed::new(1)));
-                }
-
-                let mut value: $t = 0;
-                let mut pos = 0;
-                for c in i.iter_elements() {
-                    match c.as_char().to_digit(10) {
-                        None => {
-                            if pos == 0 {
-                                return Err(Err::Error(E::from_error_kind(i, ErrorKind::Digit)));
-                            } else {
-                                return Ok((i.take_from(pos), value));
-                            }
-                        },
-                        Some(d) => match value.checked_mul(10).and_then(|v| v.checked_add(d as $t)) {
-                            None => return Err(Err::Error(E::from_error_kind(i, ErrorKind::Digit))),
-                            Some(v) => {
-                              pos += c.len();
-                              value = v;
-                            },
-                        }
-                    }
-                }
-
-                Err(Err::Incomplete(Needed::new(1)))
-            }
-        )+
-    }
+        $(#[doc = " will parse a number in text form to a number"] #[doc = ""] #[doc =
+        " *Complete version*: can parse until the end of input."] pub fn $t < T, E :
+        ParseError < T >> (input : T) -> IResult < T, $t, E > where T : Input, < T as
+        Input >::Item : AsChar, { let i = input; if i.input_len() == 0 { return
+        Err(Err::Incomplete(Needed::new(1))); } let mut value : $t = 0; let mut pos = 0;
+        for c in i.iter_elements() { match c.as_char().to_digit(10) { None => { if pos ==
+        0 { return Err(Err::Error(E::from_error_kind(i, ErrorKind::Digit))); } else {
+        return Ok((i.take_from(pos), value)); } }, Some(d) => match value.checked_mul(10)
+        .and_then(| v | v.checked_add(d as $t)) { None => return
+        Err(Err::Error(E::from_error_kind(i, ErrorKind::Digit))), Some(v) => { pos += c
+        .len(); value = v; }, } } } Err(Err::Incomplete(Needed::new(1))) })+
+    };
 }
-
-uints! { u8 u16 u32 u64 u128 usize }
-
+uints! {
+    u8 u16 u32 u64 u128 usize
+}
 #[cfg(test)]
 mod tests {
-  use super::*;
-  use crate::error::ErrorKind;
-  use crate::internal::{Err, Needed};
-  use crate::sequence::pair;
-  use crate::traits::ParseTo;
-  use crate::Parser;
-  use proptest::prelude::*;
-
-  macro_rules! assert_parse(
-    ($left: expr, $right: expr) => {
-      let res: $crate::IResult<_, _, (_, ErrorKind)> = $left;
-      assert_eq!(res, $right);
-    };
-  );
-
-  #[test]
-  fn anychar_str() {
-    use super::anychar;
-    assert_eq!(anychar::<_, (&str, ErrorKind)>("Ә"), Ok(("", 'Ә')));
-  }
-
-  #[test]
-  fn character() {
-    let a: &[u8] = b"abcd";
-    let b: &[u8] = b"1234";
-    let c: &[u8] = b"a123";
-    let d: &[u8] = "azé12".as_bytes();
-    let e: &[u8] = b" ";
-    let f: &[u8] = b" ;";
-    //assert_eq!(alpha1::<_, (_, ErrorKind)>(a), Err(Err::Incomplete(Needed::new(1))));
-    assert_parse!(alpha1(a), Err(Err::Incomplete(Needed::new(1))));
-    assert_eq!(alpha1(b), Err(Err::Error((b, ErrorKind::Alpha))));
-    assert_eq!(alpha1::<_, (_, ErrorKind)>(c), Ok((&c[1..], &b"a"[..])));
-    assert_eq!(
-      alpha1::<_, (_, ErrorKind)>(d),
-      Ok(("é12".as_bytes(), &b"az"[..]))
-    );
-    assert_eq!(digit1(a), Err(Err::Error((a, ErrorKind::Digit))));
-    assert_eq!(
-      digit1::<_, (_, ErrorKind)>(b),
-      Err(Err::Incomplete(Needed::new(1)))
-    );
-    assert_eq!(digit1(c), Err(Err::Error((c, ErrorKind::Digit))));
-    assert_eq!(digit1(d), Err(Err::Error((d, ErrorKind::Digit))));
-    assert_eq!(
-      hex_digit1::<_, (_, ErrorKind)>(a),
-      Err(Err::Incomplete(Needed::new(1)))
-    );
-    assert_eq!(
-      hex_digit1::<_, (_, ErrorKind)>(b),
-      Err(Err::Incomplete(Needed::new(1)))
-    );
-    assert_eq!(
-      hex_digit1::<_, (_, ErrorKind)>(c),
-      Err(Err::Incomplete(Needed::new(1)))
-    );
-    assert_eq!(
-      hex_digit1::<_, (_, ErrorKind)>(d),
-      Ok(("zé12".as_bytes(), &b"a"[..]))
-    );
-    assert_eq!(hex_digit1(e), Err(Err::Error((e, ErrorKind::HexDigit))));
-    assert_eq!(oct_digit1(a), Err(Err::Error((a, ErrorKind::OctDigit))));
-    assert_eq!(
-      oct_digit1::<_, (_, ErrorKind)>(b),
-      Err(Err::Incomplete(Needed::new(1)))
-    );
-    assert_eq!(oct_digit1(c), Err(Err::Error((c, ErrorKind::OctDigit))));
-    assert_eq!(oct_digit1(d), Err(Err::Error((d, ErrorKind::OctDigit))));
-    assert_eq!(
-      alphanumeric1::<_, (_, ErrorKind)>(a),
-      Err(Err::Incomplete(Needed::new(1)))
-    );
-    assert_eq!(bin_digit1(a), Err(Err::Error((a, ErrorKind::BinDigit))));
-    assert_eq!(
-      bin_digit1::<_, (_, ErrorKind)>(b),
-      Ok((&b"234"[..], &b"1"[..]))
-    );
-    assert_eq!(bin_digit1(c), Err(Err::Error((c, ErrorKind::BinDigit))));
-    assert_eq!(bin_digit1(d), Err(Err::Error((d, ErrorKind::BinDigit))));
-    assert_eq!(
-      alphanumeric1::<_, (_, ErrorKind)>(a),
-      Err(Err::Incomplete(Needed::new(1)))
-    );
-    //assert_eq!(fix_error!(b,(), alphanumeric1), Ok((empty, b)));
-    assert_eq!(
-      alphanumeric1::<_, (_, ErrorKind)>(c),
-      Err(Err::Incomplete(Needed::new(1)))
-    );
-    assert_eq!(
-      alphanumeric1::<_, (_, ErrorKind)>(d),
-      Ok(("é12".as_bytes(), &b"az"[..]))
-    );
-    assert_eq!(
-      space1::<_, (_, ErrorKind)>(e),
-      Err(Err::Incomplete(Needed::new(1)))
-    );
-    assert_eq!(space1::<_, (_, ErrorKind)>(f), Ok((&b";"[..], &b" "[..])));
-  }
-
-  #[cfg(feature = "alloc")]
-  #[test]
-  fn character_s() {
-    let a = "abcd";
-    let b = "1234";
-    let c = "a123";
-    let d = "azé12";
-    let e = " ";
-    assert_eq!(
-      alpha1::<_, (_, ErrorKind)>(a),
-      Err(Err::Incomplete(Needed::new(1)))
-    );
-    assert_eq!(alpha1(b), Err(Err::Error((b, ErrorKind::Alpha))));
-    assert_eq!(alpha1::<_, (_, ErrorKind)>(c), Ok((&c[1..], "a")));
-    assert_eq!(alpha1::<_, (_, ErrorKind)>(d), Ok(("é12", "az")));
-    assert_eq!(digit1(a), Err(Err::Error((a, ErrorKind::Digit))));
-    assert_eq!(
-      digit1::<_, (_, ErrorKind)>(b),
-      Err(Err::Incomplete(Needed::new(1)))
-    );
-    assert_eq!(digit1(c), Err(Err::Error((c, ErrorKind::Digit))));
-    assert_eq!(digit1(d), Err(Err::Error((d, ErrorKind::Digit))));
-    assert_eq!(
-      hex_digit1::<_, (_, ErrorKind)>(a),
-      Err(Err::Incomplete(Needed::new(1)))
-    );
-    assert_eq!(
-      hex_digit1::<_, (_, ErrorKind)>(b),
-      Err(Err::Incomplete(Needed::new(1)))
-    );
-    assert_eq!(
-      hex_digit1::<_, (_, ErrorKind)>(c),
-      Err(Err::Incomplete(Needed::new(1)))
-    );
-    assert_eq!(hex_digit1::<_, (_, ErrorKind)>(d), Ok(("zé12", "a")));
-    assert_eq!(hex_digit1(e), Err(Err::Error((e, ErrorKind::HexDigit))));
-    assert_eq!(oct_digit1(a), Err(Err::Error((a, ErrorKind::OctDigit))));
-    assert_eq!(
-      oct_digit1::<_, (_, ErrorKind)>(b),
-      Err(Err::Incomplete(Needed::new(1)))
-    );
-    assert_eq!(oct_digit1(c), Err(Err::Error((c, ErrorKind::OctDigit))));
-    assert_eq!(oct_digit1(d), Err(Err::Error((d, ErrorKind::OctDigit))));
-    assert_eq!(bin_digit1(a), Err(Err::Error((a, ErrorKind::BinDigit))));
-    assert_eq!(bin_digit1::<_, (_, ErrorKind)>(b), Ok(("234", "1")));
-    assert_eq!(bin_digit1(c), Err(Err::Error((c, ErrorKind::BinDigit))));
-    assert_eq!(bin_digit1(d), Err(Err::Error((d, ErrorKind::BinDigit))));
-    assert_eq!(
-      alphanumeric1::<_, (_, ErrorKind)>(a),
-      Err(Err::Incomplete(Needed::new(1)))
-    );
-    //assert_eq!(fix_error!(b,(), alphanumeric1), Ok((empty, b)));
-    assert_eq!(
-      alphanumeric1::<_, (_, ErrorKind)>(c),
-      Err(Err::Incomplete(Needed::new(1)))
-    );
-    assert_eq!(alphanumeric1::<_, (_, ErrorKind)>(d), Ok(("é12", "az")));
-    assert_eq!(
-      space1::<_, (_, ErrorKind)>(e),
-      Err(Err::Incomplete(Needed::new(1)))
-    );
-  }
-
-  use crate::traits::Offset;
-  #[test]
-  fn offset() {
-    let a = &b"abcd;"[..];
-    let b = &b"1234;"[..];
-    let c = &b"a123;"[..];
-    let d = &b" \t;"[..];
-    let e = &b" \t\r\n;"[..];
-    let f = &b"123abcDEF;"[..];
-
-    match alpha1::<_, (_, ErrorKind)>(a) {
-      Ok((i, _)) => {
-        assert_eq!(a.offset(i) + i.len(), a.len());
-      }
-      _ => panic!("wrong return type in offset test for alpha"),
+    use super::*;
+    use crate::error::ErrorKind;
+    use crate::internal::{Err, Needed};
+    use crate::sequence::pair;
+    use crate::traits::ParseTo;
+    use crate::Parser;
+    use proptest::prelude::*;
+    macro_rules! assert_parse {
+        ($left:expr, $right:expr) => {
+            let res : $crate::IResult < _, _, (_, ErrorKind) > = $left; assert_eq!(res,
+            $right);
+        };
     }
-    match digit1::<_, (_, ErrorKind)>(b) {
-      Ok((i, _)) => {
-        assert_eq!(b.offset(i) + i.len(), b.len());
-      }
-      _ => panic!("wrong return type in offset test for digit"),
+    #[test]
+    fn anychar_str() {
+        use super::anychar;
+        assert_eq!(anychar::< _, (& str, ErrorKind) > ("Ә"), Ok(("", 'Ә')));
     }
-    match alphanumeric1::<_, (_, ErrorKind)>(c) {
-      Ok((i, _)) => {
-        assert_eq!(c.offset(i) + i.len(), c.len());
-      }
-      _ => panic!("wrong return type in offset test for alphanumeric"),
+    #[test]
+    fn character() {
+        let a: &[u8] = b"abcd";
+        let b: &[u8] = b"1234";
+        let c: &[u8] = b"a123";
+        let d: &[u8] = "azé12".as_bytes();
+        let e: &[u8] = b" ";
+        let f: &[u8] = b" ;";
+        assert_parse!(alpha1(a), Err(Err::Incomplete(Needed::new(1))));
+        assert_eq!(alpha1(b), Err(Err::Error((b, ErrorKind::Alpha))));
+        assert_eq!(alpha1::< _, (_, ErrorKind) > (c), Ok((& c[1..], & b"a"[..])));
+        assert_eq!(
+            alpha1::< _, (_, ErrorKind) > (d), Ok(("é12".as_bytes(), & b"az"[..]))
+        );
+        assert_eq!(digit1(a), Err(Err::Error((a, ErrorKind::Digit))));
+        assert_eq!(
+            digit1::< _, (_, ErrorKind) > (b), Err(Err::Incomplete(Needed::new(1)))
+        );
+        assert_eq!(digit1(c), Err(Err::Error((c, ErrorKind::Digit))));
+        assert_eq!(digit1(d), Err(Err::Error((d, ErrorKind::Digit))));
+        assert_eq!(
+            hex_digit1::< _, (_, ErrorKind) > (a), Err(Err::Incomplete(Needed::new(1)))
+        );
+        assert_eq!(
+            hex_digit1::< _, (_, ErrorKind) > (b), Err(Err::Incomplete(Needed::new(1)))
+        );
+        assert_eq!(
+            hex_digit1::< _, (_, ErrorKind) > (c), Err(Err::Incomplete(Needed::new(1)))
+        );
+        assert_eq!(
+            hex_digit1::< _, (_, ErrorKind) > (d), Ok(("zé12".as_bytes(), & b"a"[..]))
+        );
+        assert_eq!(hex_digit1(e), Err(Err::Error((e, ErrorKind::HexDigit))));
+        assert_eq!(oct_digit1(a), Err(Err::Error((a, ErrorKind::OctDigit))));
+        assert_eq!(
+            oct_digit1::< _, (_, ErrorKind) > (b), Err(Err::Incomplete(Needed::new(1)))
+        );
+        assert_eq!(oct_digit1(c), Err(Err::Error((c, ErrorKind::OctDigit))));
+        assert_eq!(oct_digit1(d), Err(Err::Error((d, ErrorKind::OctDigit))));
+        assert_eq!(
+            alphanumeric1::< _, (_, ErrorKind) > (a),
+            Err(Err::Incomplete(Needed::new(1)))
+        );
+        assert_eq!(bin_digit1(a), Err(Err::Error((a, ErrorKind::BinDigit))));
+        assert_eq!(
+            bin_digit1::< _, (_, ErrorKind) > (b), Ok((& b"234"[..], & b"1"[..]))
+        );
+        assert_eq!(bin_digit1(c), Err(Err::Error((c, ErrorKind::BinDigit))));
+        assert_eq!(bin_digit1(d), Err(Err::Error((d, ErrorKind::BinDigit))));
+        assert_eq!(
+            alphanumeric1::< _, (_, ErrorKind) > (a),
+            Err(Err::Incomplete(Needed::new(1)))
+        );
+        assert_eq!(
+            alphanumeric1::< _, (_, ErrorKind) > (c),
+            Err(Err::Incomplete(Needed::new(1)))
+        );
+        assert_eq!(
+            alphanumeric1::< _, (_, ErrorKind) > (d), Ok(("é12".as_bytes(), &
+            b"az"[..]))
+        );
+        assert_eq!(
+            space1::< _, (_, ErrorKind) > (e), Err(Err::Incomplete(Needed::new(1)))
+        );
+        assert_eq!(space1::< _, (_, ErrorKind) > (f), Ok((& b";"[..], & b" "[..])));
     }
-    match space1::<_, (_, ErrorKind)>(d) {
-      Ok((i, _)) => {
-        assert_eq!(d.offset(i) + i.len(), d.len());
-      }
-      _ => panic!("wrong return type in offset test for space"),
+    #[cfg(feature = "alloc")]
+    #[test]
+    fn character_s() {
+        let a = "abcd";
+        let b = "1234";
+        let c = "a123";
+        let d = "azé12";
+        let e = " ";
+        assert_eq!(
+            alpha1::< _, (_, ErrorKind) > (a), Err(Err::Incomplete(Needed::new(1)))
+        );
+        assert_eq!(alpha1(b), Err(Err::Error((b, ErrorKind::Alpha))));
+        assert_eq!(alpha1::< _, (_, ErrorKind) > (c), Ok((& c[1..], "a")));
+        assert_eq!(alpha1::< _, (_, ErrorKind) > (d), Ok(("é12", "az")));
+        assert_eq!(digit1(a), Err(Err::Error((a, ErrorKind::Digit))));
+        assert_eq!(
+            digit1::< _, (_, ErrorKind) > (b), Err(Err::Incomplete(Needed::new(1)))
+        );
+        assert_eq!(digit1(c), Err(Err::Error((c, ErrorKind::Digit))));
+        assert_eq!(digit1(d), Err(Err::Error((d, ErrorKind::Digit))));
+        assert_eq!(
+            hex_digit1::< _, (_, ErrorKind) > (a), Err(Err::Incomplete(Needed::new(1)))
+        );
+        assert_eq!(
+            hex_digit1::< _, (_, ErrorKind) > (b), Err(Err::Incomplete(Needed::new(1)))
+        );
+        assert_eq!(
+            hex_digit1::< _, (_, ErrorKind) > (c), Err(Err::Incomplete(Needed::new(1)))
+        );
+        assert_eq!(hex_digit1::< _, (_, ErrorKind) > (d), Ok(("zé12", "a")));
+        assert_eq!(hex_digit1(e), Err(Err::Error((e, ErrorKind::HexDigit))));
+        assert_eq!(oct_digit1(a), Err(Err::Error((a, ErrorKind::OctDigit))));
+        assert_eq!(
+            oct_digit1::< _, (_, ErrorKind) > (b), Err(Err::Incomplete(Needed::new(1)))
+        );
+        assert_eq!(oct_digit1(c), Err(Err::Error((c, ErrorKind::OctDigit))));
+        assert_eq!(oct_digit1(d), Err(Err::Error((d, ErrorKind::OctDigit))));
+        assert_eq!(bin_digit1(a), Err(Err::Error((a, ErrorKind::BinDigit))));
+        assert_eq!(bin_digit1::< _, (_, ErrorKind) > (b), Ok(("234", "1")));
+        assert_eq!(bin_digit1(c), Err(Err::Error((c, ErrorKind::BinDigit))));
+        assert_eq!(bin_digit1(d), Err(Err::Error((d, ErrorKind::BinDigit))));
+        assert_eq!(
+            alphanumeric1::< _, (_, ErrorKind) > (a),
+            Err(Err::Incomplete(Needed::new(1)))
+        );
+        assert_eq!(
+            alphanumeric1::< _, (_, ErrorKind) > (c),
+            Err(Err::Incomplete(Needed::new(1)))
+        );
+        assert_eq!(alphanumeric1::< _, (_, ErrorKind) > (d), Ok(("é12", "az")));
+        assert_eq!(
+            space1::< _, (_, ErrorKind) > (e), Err(Err::Incomplete(Needed::new(1)))
+        );
     }
-    match multispace1::<_, (_, ErrorKind)>(e) {
-      Ok((i, _)) => {
-        assert_eq!(e.offset(i) + i.len(), e.len());
-      }
-      _ => panic!("wrong return type in offset test for multispace"),
-    }
-    match hex_digit1::<_, (_, ErrorKind)>(f) {
-      Ok((i, _)) => {
-        assert_eq!(f.offset(i) + i.len(), f.len());
-      }
-      _ => panic!("wrong return type in offset test for hex_digit"),
-    }
-    match oct_digit1::<_, (_, ErrorKind)>(f) {
-      Ok((i, _)) => {
-        assert_eq!(f.offset(i) + i.len(), f.len());
-      }
-      _ => panic!("wrong return type in offset test for oct_digit"),
-    }
-    match bin_digit1::<_, (_, ErrorKind)>(f) {
-      Ok((i, _)) => {
-        assert_eq!(f.offset(i) + i.len(), f.len());
-      }
-      _ => panic!("wrong return type in offset test for bin_digit"),
-    }
-  }
-
-  #[test]
-  fn is_not_line_ending_bytes() {
-    let a: &[u8] = b"ab12cd\nefgh";
-    assert_eq!(
-      not_line_ending::<_, (_, ErrorKind)>(a),
-      Ok((&b"\nefgh"[..], &b"ab12cd"[..]))
-    );
-
-    let b: &[u8] = b"ab12cd\nefgh\nijkl";
-    assert_eq!(
-      not_line_ending::<_, (_, ErrorKind)>(b),
-      Ok((&b"\nefgh\nijkl"[..], &b"ab12cd"[..]))
-    );
-
-    let c: &[u8] = b"ab12cd\r\nefgh\nijkl";
-    assert_eq!(
-      not_line_ending::<_, (_, ErrorKind)>(c),
-      Ok((&b"\r\nefgh\nijkl"[..], &b"ab12cd"[..]))
-    );
-
-    let d: &[u8] = b"ab12cd";
-    assert_eq!(
-      not_line_ending::<_, (_, ErrorKind)>(d),
-      Err(Err::Incomplete(Needed::Unknown))
-    );
-  }
-
-  #[test]
-  fn is_not_line_ending_str() {
-    /*
-    let a: &str = "ab12cd\nefgh";
-    assert_eq!(not_line_ending(a), Ok((&"\nefgh"[..], &"ab12cd"[..])));
-
-    let b: &str = "ab12cd\nefgh\nijkl";
-    assert_eq!(not_line_ending(b), Ok((&"\nefgh\nijkl"[..], &"ab12cd"[..])));
-
-    let c: &str = "ab12cd\r\nefgh\nijkl";
-    assert_eq!(not_line_ending(c), Ok((&"\r\nefgh\nijkl"[..], &"ab12cd"[..])));
-
-    let d = "βèƒôřè\nÂßÇáƒƭèř";
-    assert_eq!(not_line_ending(d), Ok((&"\nÂßÇáƒƭèř"[..], &"βèƒôřè"[..])));
-
-    let e = "βèƒôřè\r\nÂßÇáƒƭèř";
-    assert_eq!(not_line_ending(e), Ok((&"\r\nÂßÇáƒƭèř"[..], &"βèƒôřè"[..])));
-    */
-
-    let f = "βèƒôřè\rÂßÇáƒƭèř";
-    assert_eq!(not_line_ending(f), Err(Err::Error((f, ErrorKind::Tag))));
-
-    let g2: &str = "ab12cd";
-    assert_eq!(
-      not_line_ending::<_, (_, ErrorKind)>(g2),
-      Err(Err::Incomplete(Needed::Unknown))
-    );
-  }
-
-  #[test]
-  fn hex_digit_test() {
-    let i = &b"0123456789abcdefABCDEF;"[..];
-    assert_parse!(hex_digit1(i), Ok((&b";"[..], &i[..i.len() - 1])));
-
-    let i = &b"g"[..];
-    assert_parse!(
-      hex_digit1(i),
-      Err(Err::Error(error_position!(i, ErrorKind::HexDigit)))
-    );
-
-    let i = &b"G"[..];
-    assert_parse!(
-      hex_digit1(i),
-      Err(Err::Error(error_position!(i, ErrorKind::HexDigit)))
-    );
-
-    assert!(AsChar::is_hex_digit(b'0'));
-    assert!(AsChar::is_hex_digit(b'9'));
-    assert!(AsChar::is_hex_digit(b'a'));
-    assert!(AsChar::is_hex_digit(b'f'));
-    assert!(AsChar::is_hex_digit(b'A'));
-    assert!(AsChar::is_hex_digit(b'F'));
-    assert!(!AsChar::is_hex_digit(b'g'));
-    assert!(!AsChar::is_hex_digit(b'G'));
-    assert!(!AsChar::is_hex_digit(b'/'));
-    assert!(!AsChar::is_hex_digit(b':'));
-    assert!(!AsChar::is_hex_digit(b'@'));
-    assert!(!AsChar::is_hex_digit(b'\x60'));
-  }
-
-  #[test]
-  fn oct_digit_test() {
-    let i = &b"01234567;"[..];
-    assert_parse!(oct_digit1(i), Ok((&b";"[..], &i[..i.len() - 1])));
-
-    let i = &b"8"[..];
-    assert_parse!(
-      oct_digit1(i),
-      Err(Err::Error(error_position!(i, ErrorKind::OctDigit)))
-    );
-
-    assert!(AsChar::is_oct_digit(b'0'));
-    assert!(AsChar::is_oct_digit(b'7'));
-    assert!(!AsChar::is_oct_digit(b'8'));
-    assert!(!AsChar::is_oct_digit(b'9'));
-    assert!(!AsChar::is_oct_digit(b'a'));
-    assert!(!AsChar::is_oct_digit(b'A'));
-    assert!(!AsChar::is_oct_digit(b'/'));
-    assert!(!AsChar::is_oct_digit(b':'));
-    assert!(!AsChar::is_oct_digit(b'@'));
-    assert!(!AsChar::is_oct_digit(b'\x60'));
-  }
-
-  #[test]
-  fn bin_digit_test() {
-    let i = &b"01;"[..];
-    assert_parse!(bin_digit1(i), Ok((&b";"[..], &i[..i.len() - 1])));
-
-    let i = &b"8"[..];
-    assert_parse!(
-      bin_digit1(i),
-      Err(Err::Error(error_position!(i, ErrorKind::BinDigit)))
-    );
-
-    assert!(crate::character::is_bin_digit(b'0'));
-    assert!(crate::character::is_bin_digit(b'1'));
-    assert!(!crate::character::is_bin_digit(b'8'));
-    assert!(!crate::character::is_bin_digit(b'9'));
-    assert!(!crate::character::is_bin_digit(b'a'));
-    assert!(!crate::character::is_bin_digit(b'A'));
-    assert!(!crate::character::is_bin_digit(b'/'));
-    assert!(!crate::character::is_bin_digit(b':'));
-    assert!(!crate::character::is_bin_digit(b'@'));
-    assert!(!crate::character::is_bin_digit(b'\x60'));
-  }
-
-  #[test]
-  fn full_line_windows() {
-    fn take_full_line(i: &[u8]) -> IResult<&[u8], (&[u8], &[u8])> {
-      pair(not_line_ending, line_ending).parse(i)
-    }
-    let input = b"abc\r\n";
-    let output = take_full_line(input);
-    assert_eq!(output, Ok((&b""[..], (&b"abc"[..], &b"\r\n"[..]))));
-  }
-
-  #[test]
-  fn full_line_unix() {
-    fn take_full_line(i: &[u8]) -> IResult<&[u8], (&[u8], &[u8])> {
-      pair(not_line_ending, line_ending).parse(i)
-    }
-    let input = b"abc\n";
-    let output = take_full_line(input);
-    assert_eq!(output, Ok((&b""[..], (&b"abc"[..], &b"\n"[..]))));
-  }
-
-  #[test]
-  fn check_windows_lineending() {
-    let input = b"\r\n";
-    let output = line_ending(&input[..]);
-    assert_parse!(output, Ok((&b""[..], &b"\r\n"[..])));
-  }
-
-  #[test]
-  fn check_unix_lineending() {
-    let input = b"\n";
-    let output = line_ending(&input[..]);
-    assert_parse!(output, Ok((&b""[..], &b"\n"[..])));
-  }
-
-  #[test]
-  fn cr_lf() {
-    assert_parse!(crlf(&b"\r\na"[..]), Ok((&b"a"[..], &b"\r\n"[..])));
-    assert_parse!(crlf(&b"\r"[..]), Err(Err::Incomplete(Needed::new(2))));
-    assert_parse!(
-      crlf(&b"\ra"[..]),
-      Err(Err::Error(error_position!(&b"\ra"[..], ErrorKind::CrLf)))
-    );
-
-    assert_parse!(crlf("\r\na"), Ok(("a", "\r\n")));
-    assert_parse!(crlf("\r"), Err(Err::Incomplete(Needed::new(2))));
-    assert_parse!(
-      crlf("\ra"),
-      Err(Err::Error(error_position!("\ra", ErrorKind::CrLf)))
-    );
-  }
-
-  #[test]
-  fn end_of_line() {
-    assert_parse!(line_ending(&b"\na"[..]), Ok((&b"a"[..], &b"\n"[..])));
-    assert_parse!(line_ending(&b"\r\na"[..]), Ok((&b"a"[..], &b"\r\n"[..])));
-    assert_parse!(
-      line_ending(&b"\r"[..]),
-      Err(Err::Incomplete(Needed::new(2)))
-    );
-    assert_parse!(
-      line_ending(&b"\ra"[..]),
-      Err(Err::Error(error_position!(&b"\ra"[..], ErrorKind::CrLf)))
-    );
-
-    assert_parse!(line_ending("\na"), Ok(("a", "\n")));
-    assert_parse!(line_ending("\r\na"), Ok(("a", "\r\n")));
-    assert_parse!(line_ending("\r"), Err(Err::Incomplete(Needed::new(2))));
-    assert_parse!(
-      line_ending("\ra"),
-      Err(Err::Error(error_position!("\ra", ErrorKind::CrLf)))
-    );
-  }
-
-  fn digit_to_i16(input: &str) -> IResult<&str, i16> {
-    let i = input;
-    let (i, opt_sign) = opt(alt((char('+'), char('-')))).parse(i)?;
-    let sign = match opt_sign {
-      Some('+') => true,
-      Some('-') => false,
-      _ => true,
-    };
-
-    let (i, s) = match digit1::<_, crate::error::Error<_>>(i) {
-      Ok((i, s)) => (i, s),
-      Err(Err::Incomplete(i)) => return Err(Err::Incomplete(i)),
-      Err(_) => {
-        return Err(Err::Error(crate::error::Error::from_error_kind(
-          input,
-          ErrorKind::Digit,
-        )))
-      }
-    };
-    match s.parse_to() {
-      Some(n) => {
-        if sign {
-          Ok((i, n))
-        } else {
-          Ok((i, -n))
+    use crate::traits::Offset;
+    #[test]
+    fn offset() {
+        let a = &b"abcd;"[..];
+        let b = &b"1234;"[..];
+        let c = &b"a123;"[..];
+        let d = &b" \t;"[..];
+        let e = &b" \t\r\n;"[..];
+        let f = &b"123abcDEF;"[..];
+        match alpha1::<_, (_, ErrorKind)>(a) {
+            Ok((i, _)) => {
+                assert_eq!(a.offset(i) + i.len(), a.len());
+            }
+            _ => panic!("wrong return type in offset test for alpha"),
         }
-      }
-      None => Err(Err::Error(crate::error::Error::from_error_kind(
-        i,
-        ErrorKind::Digit,
-      ))),
+        match digit1::<_, (_, ErrorKind)>(b) {
+            Ok((i, _)) => {
+                assert_eq!(b.offset(i) + i.len(), b.len());
+            }
+            _ => panic!("wrong return type in offset test for digit"),
+        }
+        match alphanumeric1::<_, (_, ErrorKind)>(c) {
+            Ok((i, _)) => {
+                assert_eq!(c.offset(i) + i.len(), c.len());
+            }
+            _ => panic!("wrong return type in offset test for alphanumeric"),
+        }
+        match space1::<_, (_, ErrorKind)>(d) {
+            Ok((i, _)) => {
+                assert_eq!(d.offset(i) + i.len(), d.len());
+            }
+            _ => panic!("wrong return type in offset test for space"),
+        }
+        match multispace1::<_, (_, ErrorKind)>(e) {
+            Ok((i, _)) => {
+                assert_eq!(e.offset(i) + i.len(), e.len());
+            }
+            _ => panic!("wrong return type in offset test for multispace"),
+        }
+        match hex_digit1::<_, (_, ErrorKind)>(f) {
+            Ok((i, _)) => {
+                assert_eq!(f.offset(i) + i.len(), f.len());
+            }
+            _ => panic!("wrong return type in offset test for hex_digit"),
+        }
+        match oct_digit1::<_, (_, ErrorKind)>(f) {
+            Ok((i, _)) => {
+                assert_eq!(f.offset(i) + i.len(), f.len());
+            }
+            _ => panic!("wrong return type in offset test for oct_digit"),
+        }
+        match bin_digit1::<_, (_, ErrorKind)>(f) {
+            Ok((i, _)) => {
+                assert_eq!(f.offset(i) + i.len(), f.len());
+            }
+            _ => panic!("wrong return type in offset test for bin_digit"),
+        }
     }
-  }
-
-  fn digit_to_u32(i: &str) -> IResult<&str, u32> {
-    let (i, s) = digit1(i)?;
-    match s.parse_to() {
-      Some(n) => Ok((i, n)),
-      None => Err(Err::Error(crate::error::Error::from_error_kind(
-        i,
-        ErrorKind::Digit,
-      ))),
-    }
-  }
-
-  proptest! {
     #[test]
-    fn ints(s in "\\PC*") {
-        let res1 = digit_to_i16(&s);
-        let res2 = i16(s.as_str());
-        assert_eq!(res1, res2);
+    fn is_not_line_ending_bytes() {
+        let a: &[u8] = b"ab12cd\nefgh";
+        assert_eq!(
+            not_line_ending::< _, (_, ErrorKind) > (a), Ok((& b"\nefgh"[..], &
+            b"ab12cd"[..]))
+        );
+        let b: &[u8] = b"ab12cd\nefgh\nijkl";
+        assert_eq!(
+            not_line_ending::< _, (_, ErrorKind) > (b), Ok((& b"\nefgh\nijkl"[..], &
+            b"ab12cd"[..]))
+        );
+        let c: &[u8] = b"ab12cd\r\nefgh\nijkl";
+        assert_eq!(
+            not_line_ending::< _, (_, ErrorKind) > (c), Ok((& b"\r\nefgh\nijkl"[..], &
+            b"ab12cd"[..]))
+        );
+        let d: &[u8] = b"ab12cd";
+        assert_eq!(
+            not_line_ending::< _, (_, ErrorKind) > (d),
+            Err(Err::Incomplete(Needed::Unknown))
+        );
     }
-
     #[test]
-    fn uints(s in "\\PC*") {
-        let res1 = digit_to_u32(&s);
-        let res2 = u32(s.as_str());
-        assert_eq!(res1, res2);
+    fn is_not_line_ending_str() {
+        let f = "βèƒôřè\rÂßÇáƒƭèř";
+        assert_eq!(not_line_ending(f), Err(Err::Error((f, ErrorKind::Tag))));
+        let g2: &str = "ab12cd";
+        assert_eq!(
+            not_line_ending::< _, (_, ErrorKind) > (g2),
+            Err(Err::Incomplete(Needed::Unknown))
+        );
     }
-  }
+    #[test]
+    fn hex_digit_test() {
+        let i = &b"0123456789abcdefABCDEF;"[..];
+        assert_parse!(hex_digit1(i), Ok((& b";"[..], & i[..i.len() - 1])));
+        let i = &b"g"[..];
+        assert_parse!(
+            hex_digit1(i), Err(Err::Error(error_position!(i, ErrorKind::HexDigit)))
+        );
+        let i = &b"G"[..];
+        assert_parse!(
+            hex_digit1(i), Err(Err::Error(error_position!(i, ErrorKind::HexDigit)))
+        );
+        assert!(AsChar::is_hex_digit(b'0'));
+        assert!(AsChar::is_hex_digit(b'9'));
+        assert!(AsChar::is_hex_digit(b'a'));
+        assert!(AsChar::is_hex_digit(b'f'));
+        assert!(AsChar::is_hex_digit(b'A'));
+        assert!(AsChar::is_hex_digit(b'F'));
+        assert!(! AsChar::is_hex_digit(b'g'));
+        assert!(! AsChar::is_hex_digit(b'G'));
+        assert!(! AsChar::is_hex_digit(b'/'));
+        assert!(! AsChar::is_hex_digit(b':'));
+        assert!(! AsChar::is_hex_digit(b'@'));
+        assert!(! AsChar::is_hex_digit(b'\x60'));
+    }
+    #[test]
+    fn oct_digit_test() {
+        let i = &b"01234567;"[..];
+        assert_parse!(oct_digit1(i), Ok((& b";"[..], & i[..i.len() - 1])));
+        let i = &b"8"[..];
+        assert_parse!(
+            oct_digit1(i), Err(Err::Error(error_position!(i, ErrorKind::OctDigit)))
+        );
+        assert!(AsChar::is_oct_digit(b'0'));
+        assert!(AsChar::is_oct_digit(b'7'));
+        assert!(! AsChar::is_oct_digit(b'8'));
+        assert!(! AsChar::is_oct_digit(b'9'));
+        assert!(! AsChar::is_oct_digit(b'a'));
+        assert!(! AsChar::is_oct_digit(b'A'));
+        assert!(! AsChar::is_oct_digit(b'/'));
+        assert!(! AsChar::is_oct_digit(b':'));
+        assert!(! AsChar::is_oct_digit(b'@'));
+        assert!(! AsChar::is_oct_digit(b'\x60'));
+    }
+    #[test]
+    fn bin_digit_test() {
+        let i = &b"01;"[..];
+        assert_parse!(bin_digit1(i), Ok((& b";"[..], & i[..i.len() - 1])));
+        let i = &b"8"[..];
+        assert_parse!(
+            bin_digit1(i), Err(Err::Error(error_position!(i, ErrorKind::BinDigit)))
+        );
+        assert!(crate ::character::is_bin_digit(b'0'));
+        assert!(crate ::character::is_bin_digit(b'1'));
+        assert!(! crate ::character::is_bin_digit(b'8'));
+        assert!(! crate ::character::is_bin_digit(b'9'));
+        assert!(! crate ::character::is_bin_digit(b'a'));
+        assert!(! crate ::character::is_bin_digit(b'A'));
+        assert!(! crate ::character::is_bin_digit(b'/'));
+        assert!(! crate ::character::is_bin_digit(b':'));
+        assert!(! crate ::character::is_bin_digit(b'@'));
+        assert!(! crate ::character::is_bin_digit(b'\x60'));
+    }
+    #[test]
+    fn full_line_windows() {
+        fn take_full_line(i: &[u8]) -> IResult<&[u8], (&[u8], &[u8])> {
+            pair(not_line_ending, line_ending).parse(i)
+        }
+        let input = b"abc\r\n";
+        let output = take_full_line(input);
+        assert_eq!(output, Ok((& b""[..], (& b"abc"[..], & b"\r\n"[..]))));
+    }
+    #[test]
+    fn full_line_unix() {
+        fn take_full_line(i: &[u8]) -> IResult<&[u8], (&[u8], &[u8])> {
+            pair(not_line_ending, line_ending).parse(i)
+        }
+        let input = b"abc\n";
+        let output = take_full_line(input);
+        assert_eq!(output, Ok((& b""[..], (& b"abc"[..], & b"\n"[..]))));
+    }
+    #[test]
+    fn check_windows_lineending() {
+        let input = b"\r\n";
+        let output = line_ending(&input[..]);
+        assert_parse!(output, Ok((& b""[..], & b"\r\n"[..])));
+    }
+    #[test]
+    fn check_unix_lineending() {
+        let input = b"\n";
+        let output = line_ending(&input[..]);
+        assert_parse!(output, Ok((& b""[..], & b"\n"[..])));
+    }
+    #[test]
+    fn cr_lf() {
+        assert_parse!(crlf(& b"\r\na"[..]), Ok((& b"a"[..], & b"\r\n"[..])));
+        assert_parse!(crlf(& b"\r"[..]), Err(Err::Incomplete(Needed::new(2))));
+        assert_parse!(
+            crlf(& b"\ra"[..]), Err(Err::Error(error_position!(& b"\ra"[..],
+            ErrorKind::CrLf)))
+        );
+        assert_parse!(crlf("\r\na"), Ok(("a", "\r\n")));
+        assert_parse!(crlf("\r"), Err(Err::Incomplete(Needed::new(2))));
+        assert_parse!(
+            crlf("\ra"), Err(Err::Error(error_position!("\ra", ErrorKind::CrLf)))
+        );
+    }
+    #[test]
+    fn end_of_line() {
+        assert_parse!(line_ending(& b"\na"[..]), Ok((& b"a"[..], & b"\n"[..])));
+        assert_parse!(line_ending(& b"\r\na"[..]), Ok((& b"a"[..], & b"\r\n"[..])));
+        assert_parse!(line_ending(& b"\r"[..]), Err(Err::Incomplete(Needed::new(2))));
+        assert_parse!(
+            line_ending(& b"\ra"[..]), Err(Err::Error(error_position!(& b"\ra"[..],
+            ErrorKind::CrLf)))
+        );
+        assert_parse!(line_ending("\na"), Ok(("a", "\n")));
+        assert_parse!(line_ending("\r\na"), Ok(("a", "\r\n")));
+        assert_parse!(line_ending("\r"), Err(Err::Incomplete(Needed::new(2))));
+        assert_parse!(
+            line_ending("\ra"), Err(Err::Error(error_position!("\ra", ErrorKind::CrLf)))
+        );
+    }
+    fn digit_to_i16(input: &str) -> IResult<&str, i16> {
+        let i = input;
+        let (i, opt_sign) = opt(alt((char('+'), char('-')))).parse(i)?;
+        let sign = match opt_sign {
+            Some('+') => true,
+            Some('-') => false,
+            _ => true,
+        };
+        let (i, s) = match digit1::<_, crate::error::Error<_>>(i) {
+            Ok((i, s)) => (i, s),
+            Err(Err::Incomplete(i)) => return Err(Err::Incomplete(i)),
+            Err(_) => {
+                return Err(
+                    Err::Error(
+                        crate::error::Error::from_error_kind(input, ErrorKind::Digit),
+                    ),
+                );
+            }
+        };
+        match s.parse_to() {
+            Some(n) => if sign { Ok((i, n)) } else { Ok((i, -n)) }
+            None => {
+                Err(
+                    Err::Error(crate::error::Error::from_error_kind(i, ErrorKind::Digit)),
+                )
+            }
+        }
+    }
+    fn digit_to_u32(i: &str) -> IResult<&str, u32> {
+        let (i, s) = digit1(i)?;
+        match s.parse_to() {
+            Some(n) => Ok((i, n)),
+            None => {
+                Err(
+                    Err::Error(crate::error::Error::from_error_kind(i, ErrorKind::Digit)),
+                )
+            }
+        }
+    }
+    proptest! {
+        #[test] fn ints(s in "\\PC*") { let res1 = digit_to_i16(& s); let res2 = i16(s
+        .as_str()); assert_eq!(res1, res2); } #[test] fn uints(s in "\\PC*") { let res1 =
+        digit_to_u32(& s); let res2 = u32(s.as_str()); assert_eq!(res1, res2); }
+    }
 }
